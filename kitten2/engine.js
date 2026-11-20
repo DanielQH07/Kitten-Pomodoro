@@ -3,7 +3,7 @@
 (() => {
   const FW = 1344, FH = 768, AX = 580, FEET = 716;           // khung clip; điểm neo (giữa thân, chân) trong khung
   const CAT_LEN = 940, CAT_H = 536;                          // thân mèo đứng (px trong khung)
-  const MODE = document.documentElement.dataset.mode || 'web', FREE_AUDIO = MODE === 'overlay' || !!window.Capacitor;      // cửa sổ trong suốt / app Android: tự phát được tiếng
+  const MODE = document.documentElement.dataset.mode || 'web', FREE_AUDIO = MODE === 'overlay' || MODE === 'ext' || !!window.Capacitor;      // cửa sổ trong suốt / app Android: tự phát được tiếng
   const SMALL = Math.min(innerWidth, innerHeight) < 600;
   const BOT = () => 0, HV = () => innerHeight;
   const ROAM = (SMALL ? 0.22 : 0.3) * 1.15, SPEED = 95;      // to hơn bản trước 15%
@@ -773,10 +773,10 @@
   function setIgnore(v) { if (native && ignoring !== v) { ignoring = v; native.setIgnore(v); } }
   if (MODE === 'overlay') {
     setIgnore(true);
-    addEventListener('pointermove', (ev) => {
-      const over = ev.target.closest && ev.target.closest('#assist');
-      setIgnore(!(over || (blocking && tool === 'feather') || press || cat.mode === 'held' || (blocking && zoneAt(ev.clientX, ev.clientY, 2))));
-    }, true);
+    const grab = (x, y, el) => !!((el && el.closest && el.closest('#assist')) || (blocking && tool === 'feather') || press || cat.mode === 'held' || (blocking && zoneAt(x, y, 2)));
+    addEventListener('pointermove', (ev) => setIgnore(!grab(ev.clientX, ev.clientY, ev.target)), true);
+    // lúc chuột đang xuyên qua, cửa sổ không nhận sự kiện chuột: tiến trình chính gửi vị trí con trỏ ~25 lần/giây
+    if (native && native.onCursor) native.onCursor((x, y) => { if (ignoring && grab(x, y, document.elementFromPoint(x, y))) setIgnore(false); });
   }
 
   function applyState(s) {
@@ -803,6 +803,6 @@
   addEventListener('pointerdown', () => audio(), { capture: true });
   addEventListener('keydown', () => audio(), { capture: true });
 
-  window.K2 = { hopLevel, cat, clips, variants, play, setPose, setTool, ACT, get tool() { return tool; }, sfx, hearts, probeCat, zoneAt, ptr, wand, treats, dropTreat, turnTo, bond, target };
+  window.K2 = { get ignoring() { return ignoring; }, get session() { return session; }, hopLevel, cat, clips, variants, play, setPose, setTool, ACT, get tool() { return tool; }, sfx, hearts, probeCat, zoneAt, ptr, wand, treats, dropTreat, turnTo, bond, target };
   loadAll().then(() => requestAnimationFrame(tick)).catch((e) => { $('#loading').textContent = 'Lỗi tải clip: ' + e.message; });
 })();

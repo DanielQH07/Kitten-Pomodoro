@@ -30,3 +30,6 @@ desktop/www/
 # Android (Capacitor): www là bản sao kitten2 sinh bởi android-app/sync.js
 android-app/www/
 android-app/android/local.properties
+
+# Extension: bản sao kitten2 sinh bởi extension/sync.js
+extension/kitten/

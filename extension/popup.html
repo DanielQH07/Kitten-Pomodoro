@@ -1,22 +1,70 @@
-<!doctype html><meta charset="utf-8">
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Kitten Pomodoro</title>
 <style>
- body{width:260px;margin:0;padding:14px;font:14px system-ui;background:#fff8f3;color:#3b2f2f}
- h1{font-size:16px;margin:0 0 8px}
- #time{font-size:38px;font-weight:700;text-align:center;margin:6px 0}
- #phase{text-align:center;color:#a07a6a;margin-bottom:10px}
- button{width:100%;padding:8px;margin:3px 0;border:0;border-radius:10px;background:#f4a9a0;color:#3b2f2f;font-weight:600;cursor:pointer}
- button.sec{background:#eadbd3}
- label{display:flex;justify-content:space-between;align-items:center;margin:6px 0}
- input[type=number]{width:56px}
+  *{box-sizing:border-box}
+  body{margin:0;width:340px;padding:16px 16px 12px;background:#fff3ea;color:#3b2f2f;font:14px system-ui,sans-serif}
+  h1{margin:0 0 2px;font-size:18px;display:flex;align-items:center;gap:8px}
+  h1 img{width:28px;height:28px;border-radius:8px}
+  .sub{color:#a07a6a;font-size:12.5px;margin-bottom:12px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  label.f{display:block;font-size:12.5px;color:#6a564e}
+  label.f input{display:block;width:100%;margin-top:4px;padding:8px 10px;font:600 16px system-ui;border:1px solid #e3cfc4;border-radius:10px;background:#fff;color:#3b2f2f}
+  .chk{display:flex;align-items:center;gap:7px;font-size:13px;margin:8px 0;cursor:pointer}
+  .chk input{accent-color:#e07f74;width:16px;height:16px;margin:0}
+  h2{font-size:12.5px;color:#6a564e;font-weight:600;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center}
+  h2 button{padding:2px 8px;font-size:11.5px;background:#eadbd3;border-radius:8px}
+  .sites{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 8px}
+  .sites .chk{margin:4px 0;font-size:12.5px}
+  textarea{width:100%;height:46px;margin-top:4px;padding:6px 8px;font:12.5px ui-monospace,monospace;border:1px solid #e3cfc4;border-radius:10px;resize:vertical;background:#fff;color:#3b2f2f}
+  .row{display:flex;align-items:center;gap:10px}
+  input[type=range]{flex:1;accent-color:#e07f74}
+  .card{margin-top:12px;padding:10px 12px;border-radius:14px;background:#ffffffb0;box-shadow:0 2px 10px #0001}
+  .card .bl{display:flex;justify-content:space-between;font-size:13px;color:#6a564e}
+  .bar{height:8px;margin:6px 0 2px;border-radius:5px;background:#f3e4db;overflow:hidden}
+  .bar div{height:100%;width:0;background:linear-gradient(90deg,#f4a9a0,#ef6f8e);border-radius:5px;transition:width .4s}
+  #next{font-size:13px;margin-bottom:4px}
+  #usage{font-size:12px;color:#8a6e62;line-height:1.55}
+  button{padding:10px 14px;border:0;border-radius:12px;background:#f4a9a0;color:#3b2f2f;font:600 14px system-ui;cursor:pointer}
+  button:hover{background:#f19a90}
+  button.sec{background:#eadbd3}
+  #call{width:100%;margin-top:12px}
+  #msg{min-height:16px;margin-top:6px;font-size:12px;color:#a07a6a;text-align:center}
+  small{display:block;font-size:11px;color:#a07a6a;margin-top:6px;text-align:center}
 </style>
-<h1>🐱 Kitten Pomodoro</h1>
-<div id="time">--:--</div><div id="phase"></div>
-<button id="start">Bắt đầu làm việc</button>
-<button id="stop" class="sec">Dừng</button>
-<button id="test" class="sec">Thử mèo chặn màn hình (nghỉ ngay)</button>
-<hr>
-<label>Làm (phút) <input id="workMin" type="number" min="1" max="120"></label>
-<label>Nghỉ (phút) <input id="breakMin" type="number" min="1" max="60"></label>
-<label>Âm lượng <input id="volume" type="range" min="0" max="1" step="0.05"></label>
-<label>Hiện mèo <input id="catOn" type="checkbox"></label>
+</head>
+<body>
+  <h1><img src="icons/icon48.png" alt="">Kitten Pomodoro</h1>
+  <div class="sub">Lướt mạng lâu quá là mèo tới ngồi lên màn hình 🐾</div>
+
+  <div class="grid2">
+    <label class="f">Mèo tới sau (phút)<input id="appearMin" type="number" min="1" max="240"></label>
+    <label class="f">Mèo ở lại (phút)<input id="stayMin" type="number" min="1" max="60"></label>
+  </div>
+  <label class="chk"><input id="hard" type="checkbox">Mèo khó đuổi (phải chơi với mèo 5 lần mới đuổi được)</label>
+
+  <h2>Trang mèo canh <button id="all" type="button">Bỏ chọn hết</button></h2>
+  <div class="sites" id="sites"></div>
+  <label class="f" style="margin-top:6px">Trang khác (mỗi dòng một trang)<textarea id="custom" placeholder="vnexpress.net&#10;shopee.vn"></textarea></label>
+
+  <h2>Âm thanh</h2>
+  <div class="row"><span>🔊</span><input id="volume" type="range" min="0" max="1" step="0.05"><label class="chk" style="margin:0"><input id="music" type="checkbox">Nhạc nền</label></div>
+
+  <div class="card">
+    <div id="next"></div>
+    <div id="usage"></div>
+  </div>
+  <div class="card">
+    <div class="bl"><b>❤ Độ thân thiết <span id="lv">Lv 1</span></b><span id="xp">0 / 8 điểm</span></div>
+    <div class="bar"><div id="xpBar"></div></div>
+    <div style="font-size:11.5px;color:#8a6e62">Xoa đầu +1 · cho ăn bánh +2 · mèo vồ trúng lông +3</div>
+  </div>
+
+  <button id="call">Gọi mèo ngay 🐱</button>
+  <div id="msg"></div>
+  <small>Tự lưu khi bạn thay đổi · Nhạc: Lukrembo – Bread (freetouse.com)</small>
 <script src="popup.js"></script>
+</body>
+</html>

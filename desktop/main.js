@@ -7,7 +7,7 @@ const path = require('path'), fs = require('fs'), { pathToFileURL } = require('u
 
 const WWW = path.join(__dirname, 'www');
 const ICON = path.join(WWW, 'icon-512.png');
-let panel, overlay, tray, quitting = false, phase = 'idle', hideTimer;
+let panel, overlay, tray, quitting = false, phase = 'idle', hideTimer, pollT = null, ignoring = true;
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'kitten', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -22,7 +22,7 @@ function createOverlay() {
   });
   overlay.setAlwaysOnTop(true, 'screen-saver');
   overlay.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
-  overlay.setIgnoreMouseEvents(true, { forward: true });
+  overlay.setIgnoreMouseEvents(true);
   overlay.webContents.on('render-process-gone', () => { if (!overlay.isDestroyed()) overlay.reload(); });
   overlay.loadURL('kitten://app/index.html?mode=overlay');
 }
@@ -46,12 +46,25 @@ function createPanel(show = true) {
   panel.loadURL('kitten://app/index.html?mode=panel');
 }
 
+// Không dùng setIgnoreMouseEvents(..., {forward:true}): trên Windows nó cài hook chuột cấp thấp cho toàn hệ thống,
+// khi Electron bận thì cả máy giật chuột, và Windows có thể gỡ hook làm cửa sổ mèo không nhận chuột nữa.
+// Thay vào đó tiến trình chính tự đọc vị trí con trỏ và báo cho trang mèo (chỉ trong giờ nghỉ, chỉ khi đang cho chuột xuyên qua).
+function setIgnore(v) { ignoring = v; if (overlay && !overlay.isDestroyed()) overlay.setIgnoreMouseEvents(v); }
+function poll(on) {
+  clearInterval(pollT); pollT = null; if (!on) return;
+  pollT = setInterval(() => {
+    if (!ignoring || !overlay || overlay.isDestroyed() || !overlay.isVisible()) return;
+    const p = screen.getCursorScreenPoint(), b = overlay.getBounds();
+    if (p.x < b.x || p.y < b.y || p.x >= b.x + b.width || p.y >= b.y + b.height) return;
+    overlay.webContents.send('cursor', p.x - b.x, p.y - b.y);
+  }, 40);
+}
 function startBreak() {
   clearTimeout(hideTimer); fit();
-  overlay.setAlwaysOnTop(true, 'screen-saver'); overlay.setIgnoreMouseEvents(true, { forward: true }); overlay.showInactive();
+  overlay.setAlwaysOnTop(true, 'screen-saver'); setIgnore(true); overlay.showInactive(); poll(true);
   new Notification({ title: 'Hết giờ làm việc!', body: 'Mèo đang tới. Nghỉ ngơi một chút nhé.' }).show();
 }
-function endBreak() { clearTimeout(hideTimer); hideTimer = setTimeout(() => { if (phase !== 'break' && overlay && !overlay.isDestroyed()) overlay.hide(); }, 9000); }   // chờ mèo đi ra khỏi màn hình
+function endBreak() { clearTimeout(hideTimer); hideTimer = setTimeout(() => { if (phase !== 'break' && overlay && !overlay.isDestroyed()) { poll(false); setIgnore(true); overlay.hide(); } }, 9000); }   // chờ mèo đi ra khỏi màn hình
 
 function run(js) { if (panel && !panel.isDestroyed()) panel.webContents.executeJavaScript(js); }
 function refreshTray() {
@@ -73,7 +86,7 @@ app.whenReady().then(() => {
     if (!f.startsWith(WWW) || !fs.existsSync(f)) return new Response('not found', { status: 404 });
     return net.fetch(pathToFileURL(f).toString());
   });
-  ipcMain.on('ignore', (e, v) => { if (overlay && !overlay.isDestroyed() && e.sender === overlay.webContents) overlay.setIgnoreMouseEvents(v, { forward: true }); });
+  ipcMain.on('ignore', (e, v) => { if (overlay && !overlay.isDestroyed() && e.sender === overlay.webContents) setIgnore(!!v); });
   createOverlay(); createPanel(!app.getLoginItemSettings().wasOpenedAtLogin);
   tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 32, height: 32 }));
   tray.setToolTip('Kitten Pomodoro'); tray.on('click', () => { panel.show(); panel.focus(); }); refreshTray();

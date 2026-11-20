@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#fff3ea">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<script>document.documentElement.dataset.mode=new URLSearchParams(location.search).get("mode")||"web"</script>
+<script src="boot.js"></script>
 <title>Kitten Pomodoro</title>
 <style>
   *{box-sizing:border-box}
@@ -105,6 +105,18 @@
   html[data-mode=overlay],html[data-mode=overlay] body{background:transparent}
   html[data-mode=overlay] main,html[data-mode=overlay] #loading{display:none}
   html[data-mode=panel] #stage,html[data-mode=panel] #laser,html[data-mode=panel] #wand,html[data-mode=panel] #mood,html[data-mode=panel] #toast,html[data-mode=panel] #assist,html[data-mode=panel] #loading{display:none!important}
+  /* extension: khung trong suốt phủ trang web, có thanh "Đuổi mèo" */
+  html[data-mode=ext],html[data-mode=ext] body{background:transparent}
+  html[data-mode=ext] body{transition:background-color .9s}
+  html[data-mode=ext] body.blocking{background:rgba(40,25,20,.16)}
+  html[data-mode=ext] main,html[data-mode=ext] #loading{display:none}
+  #extBar{display:none}
+  html[data-mode=ext] body.blocking #extBar{display:flex}
+  #extBar{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:25;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:24px;
+    background:#fffffff0;box-shadow:0 6px 24px #0003;font:600 14px system-ui;color:#3b2f2f;white-space:nowrap}
+  #extBar b{font-variant-numeric:tabular-nums}
+  #extBar button{padding:8px 16px;border-radius:18px;font-size:14px}
+  #extBar button:disabled{background:#eadbd3;color:#8a6e62;cursor:default;transform:none}
   @media(max-width:700px){main{padding-top:5vh}}
 </style>
 </head>
@@ -158,48 +170,10 @@
     <button id="treatBtn"><span class="i">🐟</span><span class="t">Thả bánh <b id="treatN">3</b></span></button>
   </div>
 </div>
+<div id="extBar">🐾 Mèo ghé chơi · còn <b id="extLeft">5:00</b><button id="shoo">Đuổi mèo 👋</button></div>
 <div id="loading">Đang tải clip…</div>
 <div id="dbg"></div>
 
-<script>
-// Pomodoro tối giản (localStorage) cho bản xem thử
-(() => {
-  const KEY = 'kitten2-state', D = { phase: 'idle', endsAt: 0, workMin: 25, breakMin: 5, catOn: true, volume: 0.6, music: true };
-  let data; try { data = { ...D, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { data = { ...D }; }
-  const MODE = document.documentElement.dataset.mode, q = new URLSearchParams(location.search), ls = [];
-  if (q.has('break')) { data.phase = 'break'; data.endsAt = Date.now() + 5 * 60000; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
-  const set = (o) => { Object.assign(data, o); save(); ls.forEach((f) => f({ ...data })); };
-  const phase = (p) => set({ phase: p, endsAt: Date.now() + (p === 'work' ? data.workMin : data.breakMin) * 60000 });
-  window.KS = { get: () => ({ ...data }), on: (f) => ls.push(f), set, skipBreak: () => phase('work') };
-  const $ = (s) => document.querySelector(s);
-  for (const k of ['workMin', 'breakMin']) { $('#' + k).value = data[k]; $('#' + k).onchange = () => set({ [k]: Number($('#' + k).value) }); }
-  $('#volume').value = data.volume; $('#volume').oninput = () => set({ volume: Number($('#volume').value) });
-  const mus = () => { $('#music').classList.toggle('sec', !data.music); $('#music').style.opacity = data.music ? 1 : .5; };
-  $('#music').onclick = () => { set({ music: !data.music }); mus(); }; mus();
-  addEventListener('storage', (ev) => {        // đồng bộ giữa cửa sổ cài đặt và cửa sổ mèo (desktop)
-    if (ev.key !== KEY || !ev.newValue) return;
-    try { data = { ...data, ...JSON.parse(ev.newValue) }; } catch (_) { return; }
-    for (const k of ['workMin', 'breakMin']) $('#' + k).value = data[k]; $('#volume').value = data.volume; mus();
-    ls.forEach((f) => f({ ...data }));
-  });
-  const renderBondPanel = () => {
-    let b = {}; try { b = JSON.parse(localStorage.getItem('kitten2-bond') || '{}'); } catch (_) {}
-    const xp = b.xp || 0, l = Math.floor(Math.sqrt(xp / 8)) + 1, a = 8 * (l - 1) ** 2, n = 8 * l * l;
-    $('#pLv').textContent = 'Lv ' + l; $('#pXp').textContent = `${xp} / ${n} điểm`; $('#pBar').style.width = Math.round(100 * (xp - a) / (n - a)) + '%';
-  };
-  renderBondPanel(); addEventListener('storage', (ev) => { if (ev.key === 'kitten2-bond') renderBondPanel(); }); window.KS_bond = renderBondPanel;
-  $('#start').onclick = () => phase('work'); $('#stop').onclick = () => set({ phase: 'idle', endsAt: 0 }); $('#test').onclick = () => phase('break');
-  setInterval(() => {
-    const left = Math.max(0, data.endsAt - Date.now());
-    $('#time').textContent = data.phase === 'idle' ? '--:--' : String(Math.floor(left / 60000)).padStart(2, '0') + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0');
-    $('#phase').textContent = { idle: 'Đang rảnh', work: 'Đang làm việc', break: 'Đang nghỉ với mèo' }[data.phase];
-    if (MODE !== 'overlay' && data.phase !== 'idle' && left === 0) phase(data.phase === 'work' ? 'break' : 'work');
-  }, 300);
-  if (q.get('tool')) addEventListener('load', () => document.querySelector(`[data-tool="${q.get('tool')}"]`).click());
-})();
-</script>
-<script>if (document.documentElement.dataset.mode !== 'panel') { const s = document.createElement('script'); s.src = 'engine.js'; document.body.appendChild(s); }</script>
-<script>if ("serviceWorker" in navigator && location.protocol !== "file:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+<script src="app.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 
 Đồng hồ Pomodoro có một chú mèo trắng lông dài. Làm việc 25 phút, đến **5 phút nghỉ** thì mèo xuất hiện trên màn hình để bạn xoa đầu, câu bằng lông vũ, cho ăn bánh. Hết giờ nghỉ mèo tự đi ra.
 
-Có 3 bản dùng chung một engine (`kitten2/`): **laptop Windows (exe)**, **Android (APK)** và **web/PWA**.
+Có 4 bản dùng chung một engine (`kitten2/`): **laptop Windows (exe)**, **Android (APK)**, **web/PWA** và **extension Chrome** (mèo canh lướt mạng xã hội).
 
 > Chỉ mèo hiện trong giờ nghỉ. Giờ làm việc app chỉ là đồng hồ, không có mèo.
 
@@ -29,8 +29,8 @@ Trong giờ nghỉ sẽ có nút nổi **🐾** (có đồng hồ đếm ngượ
 
 **Cài đặt**
 1. Lấy file trong `dist/desktop/`:
-   - `Kitten Pomodoro Setup 0.5.0.exe`: bản cài, có lối tắt trên Desktop.
-   - `Kitten Pomodoro 0.5.0.exe`: bản portable, bấm là chạy.
+   - `Kitten Pomodoro Setup 0.5.1.exe`: bản cài, có lối tắt trên Desktop.
+   - `Kitten Pomodoro 0.5.1.exe`: bản portable, bấm là chạy.
 2. Nếu Windows báo *"Windows protected your PC"* (app chưa ký số): bấm **More info → Run anyway**.
 
 **Sử dụng**
@@ -68,6 +68,28 @@ Mẹo: bấm **Thử giờ nghỉ ngay** để xem mèo mà không phải chờ 
 
 ---
 
+## 🧩 Extension Chrome: mèo canh lướt web
+
+Lướt Facebook, YouTube, TikTok… đủ số phút thì mèo tới ngồi lên trang, phủ một lớp mờ, chặn trang trong vài phút. Trong lúc đó vẫn xoa đầu, câu lông, cho ăn bánh như bản app, có tiếng kêu và gừ gừ.
+
+**Cài đặt (chưa đăng Chrome Web Store)**
+1. Giải nén `dist/kitten-pomodoro-extension.zip` ra một thư mục (giữ thư mục đó, đừng xóa).
+2. Mở `chrome://extensions` → bật **Developer mode** (góc trên phải) → **Load unpacked** → chọn thư mục vừa giải nén.
+3. Ghim icon 🐱 lên thanh công cụ để mở bảng cài đặt cho nhanh.
+
+**Bảng cài đặt** (bấm icon 🐱, tự lưu):
+- **Mèo tới sau (phút):** tổng thời gian bạn ở trên các trang đã chọn. Chỉ tính khi tab đang mở và cửa sổ Chrome đang được dùng.
+- **Mèo ở lại (phút):** mèo chặn trang bao lâu. Video đang xem tự dừng.
+- **Mèo khó đuổi:** nút *Đuổi mèo* bị khóa tới khi bạn chơi với mèo 5 lần (xoa đầu, cho ăn, mèo vồ trúng lông).
+- **Trang mèo canh:** Facebook, YouTube, YT Shorts, TikTok, Instagram, X, Reddit, Threads, cộng thêm trang tự nhập (mỗi dòng một trang, ví dụ `shopee.vn`, `youtube.com/shorts`).
+- Âm lượng, nhạc nền, thời gian đã lướt hôm nay, độ thân thiết, nút **Gọi mèo ngay** (gọi mèo ở tab đang mở).
+
+Khi mèo tới: thanh trên cùng hiện thời gian còn lại và nút **Đuổi mèo 👋**; nút 🐾 bên phải mở Bàn tay / Cần câu / Thả bánh.
+
+Build lại: `node extension/sync.js` (chép engine + clip vào `extension/kitten/`) rồi *Load unpacked* thư mục `extension/`, hoặc `bash tools/package.sh` để ra file zip.
+
+---
+
 ## 🌐 Chạy thử trên máy (web)
 
 ```
@@ -90,14 +112,11 @@ Cần Node.js; Android cần thêm JDK 17 và Android SDK (platform 34).
 | Laptop | `cd desktop && npm install && npm run dist` | `dist/desktop/*.exe` |
 | Chạy thử desktop | `cd desktop && npm start` | |
 | Android | `cd android-app && npm install && npm run build`, rồi chép `android/app/build/outputs/apk/debug/app-debug.apk` | APK |
-| Web (zip) | `bash tools/package.sh` | `dist/kitten-pomodoro-web.zip` |
+| Web + extension (zip) | `bash tools/package.sh` | `dist/kitten-pomodoro-web.zip`, `dist/kitten-pomodoro-extension.zip` |
 | Icon từ logo | `python tools/make_icons.py` rồi `python android-app/icons.py` | |
 
-Mã nguồn chính: `kitten2/engine.js` (mèo, đồ chơi, âm thanh), `kitten2/index.html` (giao diện), `desktop/main.js` (cửa sổ cài đặt + cửa sổ mèo trong suốt), `android-app/` (vỏ Capacitor).
+Mã nguồn chính: `kitten2/engine.js` (mèo, đồ chơi, âm thanh), `kitten2/index.html` + `app.js` (giao diện, trạng thái), `extension/` (content script + popup), `desktop/main.js` (cửa sổ cài đặt + cửa sổ mèo trong suốt), `android-app/` (vỏ Capacitor).
 
-
-## Bản Chrome extension (v1, cũ)
-Thư mục `extension/` là bản cũ dùng sprite: mèo đi quanh viền trang web. Cài: `chrome://extensions` → bật Developer mode → **Load unpacked** → chọn `extension/`. Bản này chưa dùng engine mới.
 
 ## Ghi nguồn
 Nhạc nền: Lukrembo – *Bread* (freetouse.com). Lông vũ: Twemoji (CC-BY 4.0). Cần kiểm tra bản quyền các tiếng mèo kêu trước khi phát hành công khai.

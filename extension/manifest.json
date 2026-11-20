@@ -1,51 +1,20 @@
 {
   "manifest_version": 3,
-  "name": "Kitten Pomodoro",
-  "version": "0.1.0",
-  "description": "Một bé mèo trắng đi dạo trên trang web và bắt bạn nghỉ ngơi theo Pomodoro.",
-  "permissions": [
-    "storage",
-    "alarms",
-    "notifications"
-  ],
-  "background": {
-    "service_worker": "background.js"
-  },
+  "name": "Kitten Pomodoro – Mèo canh lướt web",
+  "short_name": "Kitten Pomodoro",
+  "version": "2.0.0",
+  "description": "Lướt mạng xã hội lâu quá là mèo trắng tới ngồi lên màn hình. Xoa đầu, câu lông, cho ăn bánh, có tiếng kêu và gừ gừ.",
+  "permissions": ["storage", "scripting", "activeTab"],
   "action": {
     "default_popup": "popup.html",
     "default_title": "Kitten Pomodoro",
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png"
-    }
+    "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
   },
   "content_scripts": [
-    {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "content.js"
-      ],
-      "run_at": "document_idle"
-    }
+    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle" }
   ],
   "web_accessible_resources": [
-    {
-      "resources": [
-        "sprites/*",
-        "sounds/*"
-      ],
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ]
-    }
+    { "resources": ["kitten/index.html"], "matches": ["http://*/*", "https://*/*"] }
   ],
-  "icons": {
-    "16": "icons/icon16.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  }
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" }
 }
