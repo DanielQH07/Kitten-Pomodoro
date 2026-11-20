@@ -72,16 +72,17 @@
   if (OV) {
     const row = $('#ovRow'), btn = $('#ovBtn'); row.hidden = false;
     const label = () => { btn.textContent = ovOn() ? 'Đang bật ✓' : 'Bật'; btn.classList.toggle('sec', ovOn()); };
-    let asked = false;
+    // nhớ việc đã bấm Bật qua lần tải lại (Android có thể tạo lại trang khi quay về từ Cài đặt)
+    const asked = () => localStorage.getItem('kitten2-ov-ask') === '1';
     const check = async () => {
       const { canDraw } = await OV.status();
-      if (canDraw && asked) { asked = false; localStorage.setItem('kitten2-ov', '1'); ovSync(); location.reload(); }
+      if (canDraw && asked()) { localStorage.removeItem('kitten2-ov-ask'); localStorage.setItem('kitten2-ov', '1'); ovSync(); location.reload(); }
       if (!canDraw && ovOn()) { localStorage.removeItem('kitten2-ov'); location.reload(); }
     };
     btn.onclick = async () => {
       if (ovOn()) { localStorage.removeItem('kitten2-ov'); await OV.stop().catch(() => {}); location.reload(); return; }
       const { canDraw } = await OV.status();
-      if (canDraw) { localStorage.setItem('kitten2-ov', '1'); ovSync(); location.reload(); } else { asked = true; OV.requestPermission(); }
+      if (canDraw) { localStorage.setItem('kitten2-ov', '1'); ovSync(); location.reload(); } else { localStorage.setItem('kitten2-ov-ask', '1'); OV.requestPermission(); }
     };
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check().catch(() => {}); });
     label(); check().catch(() => {}); ovSync(); ls.push(ovSync);
