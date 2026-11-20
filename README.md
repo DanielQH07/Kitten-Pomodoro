@@ -55,14 +55,22 @@ Mẹo: bấm **Thử giờ nghỉ ngay** để xem mèo mà không phải chờ 
 
 > APK này là bản debug ký tạm, dùng để thử trên máy của bạn. Muốn đăng Google Play thì cần build bản release có khóa ký riêng.
 
+**Mèo ra ngoài màn hình chính (nên bật)**
+1. Trong app, bấm **Bật** ở dòng *🐱 Mèo ra ngoài màn hình chính*.
+2. Android mở trang cài đặt *Hiển thị trên các ứng dụng khác*: bật cho **Kitten Pomodoro** rồi bấm quay lại.
+3. Từ giờ trong giờ nghỉ mèo đi lại trên màn hình chính và đè lên mọi app. Chỗ không có mèo vẫn chạm xuyên xuống app bên dưới bình thường. Mèo leo được nhiều tầng (màn hình dọc có 4 tầng).
+4. App hiện một thông báo cố định "Mèo tới lúc HH:mm" để đếm giờ cả khi bạn đã thoát app; bấm **Tắt mèo** trên thông báo để dừng.
+5. Trên Android 12 trở lên mèo hơi trong (độ mờ 80%): đây là điều kiện của Android để chạm được xuyên qua lớp phủ.
+6. Máy Xiaomi/Oppo/Vivo/Samsung: nếu mèo không tới đúng giờ, vào cài đặt pin của app chọn **Không giới hạn** (để hệ thống không tắt app chạy nền).
+
 **Sử dụng**
-1. Chỉnh phút Làm / Nghỉ rồi bấm **Bắt đầu làm việc**. Đừng thoát app hẳn (để app chạy nền) để đếm giờ không bị ngắt.
-2. Hết giờ làm, mèo hiện trên màn hình app. Chạm nút 🐾 để chọn Bàn tay / Cần câu / Thả bánh.
+1. Chỉnh phút Làm / Nghỉ rồi bấm **Bắt đầu làm việc**. *Thử giờ nghỉ ngay* sẽ đưa bạn về màn hình chính để xem mèo.
+2. Hết giờ làm, mèo xuất hiện. Chạm nút 🐾 để chọn Bàn tay / Cần câu / Thả bánh.
 3. Xoa đầu: vuốt ngón tay qua đầu mèo. Xách mèo: giữ và kéo thân.
 4. Âm thanh dùng nút âm lượng của điện thoại.
 5. Xoay ngang được: thanh công cụ tự thu gọn.
 
-**Giới hạn:** mèo chỉ hiện *trong app*, không hiện đè lên ứng dụng khác như bản laptop (Android cần quyền "hiển thị trên ứng dụng khác" và một service riêng, chưa làm).
+Chưa bật quyền thì mèo chỉ hiện trong app như trước.
 
 **Cài thẳng từ web (không cần APK):** đưa `dist/kitten-pomodoro-web.zip` (giải nén) lên hosting HTTPS như Netlify (kéo thả thư mục), mở link bằng Chrome Android → ⋮ → *Thêm vào màn hình chính*. Khi deploy lại, tăng số trong `const V = 'kitten2-vN'` ở `kitten2/sw.js` để điện thoại nhận bản mới.
 

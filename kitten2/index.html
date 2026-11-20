@@ -11,6 +11,7 @@
 <title>Kitten Pomodoro</title>
 <style>
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   :root{--hand:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'40'%20height%3D'40'%20viewBox%3D'0%200%2040%2040'%3E%3Cg%20transform%3D'rotate(0%2020%2020)'%3E%3Ctext%20x%3D'4'%20y%3D'32'%20font-size%3D'30'%3E%F0%9F%96%90%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E") 14 14;--hand2:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'40'%20height%3D'40'%20viewBox%3D'0%200%2040%2040'%3E%3Cg%20transform%3D'rotate(-20%2020%2020)'%3E%3Ctext%20x%3D'4'%20y%3D'32'%20font-size%3D'30'%3E%F0%9F%96%90%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E") 14 14}
   html,body{margin:0;height:100%;overflow:hidden;background:#fff3ea;color:#3b2f2f;font:16px system-ui,sans-serif;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
   /* ---------- trang Pomodoro ---------- */
@@ -134,6 +135,7 @@
     <label>🔊 <input id="volume" type="range" min="0" max="1" step="0.05"></label>
     <button id="music" class="sec" title="nhạc nền khi nghỉ">♪ Nhạc nền</button>
   </div>
+  <div class="row" id="ovRow" hidden><label>🐱 Mèo ra ngoài màn hình chính</label><button id="ovBtn">Bật</button></div>
   <div id="bondBox">
     <div class="bl"><b>❤ Độ thân thiết <span id="pLv">Lv 1</span></b><span id="pXp">0 / 8 điểm</span></div>
     <div class="bar"><div id="pBar"></div></div>

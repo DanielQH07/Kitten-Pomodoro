@@ -39,7 +39,9 @@
   let data; try { data = { ...D, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { data = { ...D }; }
   const ls = [];
   if (q.has('break')) { data.phase = 'break'; data.endsAt = Date.now() + 5 * 60000; }
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
+  const OWN = MODE === 'overlay' && q.has('until');      // lớp phủ Android: tự giữ giờ nghỉ, không ghi đè trạng thái của app
+  if (OWN) { data.phase = 'break'; data.endsAt = Number(q.get('until')); }
+  const save = () => { if (OWN) return; try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   const set = (o) => { Object.assign(data, o); save(); ls.forEach((f) => f({ ...data })); };
   const phase = (p) => set({ phase: p, endsAt: Date.now() + (p === 'work' ? data.workMin : data.breakMin) * 60000 });
   window.KS = { get: () => ({ ...data }), on: (f) => ls.push(f), set, skipBreak: () => phase('work') };
@@ -48,7 +50,7 @@
   const mus = () => { $('#music').classList.toggle('sec', !data.music); $('#music').style.opacity = data.music ? 1 : .5; };
   $('#music').onclick = () => { set({ music: !data.music }); mus(); }; mus();
   addEventListener('storage', (ev) => {        // đồng bộ giữa cửa sổ cài đặt và cửa sổ mèo (desktop)
-    if (ev.key !== KEY || !ev.newValue) return;
+    if (ev.key !== KEY || !ev.newValue || OWN) return;
     try { data = { ...data, ...JSON.parse(ev.newValue) }; } catch (_) { return; }
     for (const k of ['workMin', 'breakMin']) $('#' + k).value = data[k]; $('#volume').value = data.volume; mus();
     ls.forEach((f) => f({ ...data }));
@@ -59,12 +61,39 @@
     $('#pLv').textContent = 'Lv ' + l; $('#pXp').textContent = `${xp} / ${n} điểm`; $('#pBar').style.width = Math.round(100 * (xp - a) / (n - a)) + '%';
   };
   renderBondPanel(); addEventListener('storage', (ev) => { if (ev.key === 'kitten2-bond') renderBondPanel(); }); window.KS_bond = renderBondPanel;
+  // ---------- Android: mèo ra ngoài màn hình (lớp phủ hệ thống, plugin KittenOverlay) ----------
+  const C = window.Capacitor, OV = MODE !== 'overlay' && C && C.isNativePlatform && C.isNativePlatform() ? (C.registerPlugin ? C.registerPlugin('KittenOverlay') : C.Plugins.KittenOverlay) : null;
+  const ovOn = () => { try { return localStorage.getItem('kitten2-ov') === '1'; } catch (_) { return false; } };
+  function ovSync() {
+    if (!OV || !ovOn()) return;
+    if (data.phase === 'idle') OV.stop().catch(() => {});
+    else OV.schedule({ breakAt: data.phase === 'work' ? data.endsAt : data.endsAt - data.breakMin * 60000, workMin: data.workMin, breakMin: data.breakMin }).catch(() => {});
+  }
+  if (OV) {
+    const row = $('#ovRow'), btn = $('#ovBtn'); row.hidden = false;
+    const label = () => { btn.textContent = ovOn() ? 'Đang bật ✓' : 'Bật'; btn.classList.toggle('sec', ovOn()); };
+    let asked = false;
+    const check = async () => {
+      const { canDraw } = await OV.status();
+      if (canDraw && asked) { asked = false; localStorage.setItem('kitten2-ov', '1'); ovSync(); location.reload(); }
+      if (!canDraw && ovOn()) { localStorage.removeItem('kitten2-ov'); location.reload(); }
+    };
+    btn.onclick = async () => {
+      if (ovOn()) { localStorage.removeItem('kitten2-ov'); await OV.stop().catch(() => {}); location.reload(); return; }
+      const { canDraw } = await OV.status();
+      if (canDraw) { localStorage.setItem('kitten2-ov', '1'); ovSync(); location.reload(); } else { asked = true; OV.requestPermission(); }
+    };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check().catch(() => {}); });
+    label(); check().catch(() => {}); ovSync(); ls.push(ovSync);
+    $('#test').addEventListener('click', () => { if (ovOn()) setTimeout(() => OV.home().catch(() => {}), 400); });
+  }
   $('#start').onclick = () => phase('work'); $('#stop').onclick = () => set({ phase: 'idle', endsAt: 0 }); $('#test').onclick = () => phase('break');
   setInterval(() => {
     const left = Math.max(0, data.endsAt - Date.now());
     $('#time').textContent = data.phase === 'idle' ? '--:--' : String(Math.floor(left / 60000)).padStart(2, '0') + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0');
     $('#phase').textContent = { idle: 'Đang rảnh', work: 'Đang làm việc', break: 'Đang nghỉ với mèo' }[data.phase];
     if (MODE !== 'overlay' && data.phase !== 'idle' && left === 0) phase(data.phase === 'work' ? 'break' : 'work');
+    if (OWN && data.phase === 'break' && left === 0) set({ phase: 'idle' });
   }, 300);
   if (q.get('tool')) addEventListener('load', () => document.querySelector(`[data-tool="${q.get('tool')}"]`).click());
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
