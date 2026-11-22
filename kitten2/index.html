@@ -39,6 +39,7 @@
   /* làm mềm mép khung clip: chỗ mèo vươn ra ngoài khung (vồ, với cao) mờ dần thay vì bị cắt thẳng */
   video.layer{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 3%,#000 97%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 5%,#000 100%);
     -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent 0,#000 3%,#000 97%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 5%,#000 100%);mask-composite:intersect}
+  html.droid video.layer{-webkit-mask-image:none;mask-image:none}
   #shadow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(20,10,0,.55),rgba(20,10,0,0));opacity:0;filter:blur(3px)}
   #bubble{position:fixed;left:50%;top:7vh;transform:translateX(-50%);text-align:center;color:#fff;font:600 24px/1.4 system-ui,sans-serif;opacity:0;transition:opacity .9s;pointer-events:none;text-shadow:0 2px 10px #0009;z-index:6}
   #bubble.on{opacity:1}
@@ -100,6 +101,7 @@
   #bondBox summary::-webkit-details-marker{display:none}
   #bondBox summary::after{content:" ▾"}#bondBox details[open] summary::after{content:" ▴"}
   #bondBox ul{margin:6px 0 2px;padding-left:18px;line-height:1.6}
+  #streak{font-size:14px;font-weight:600;color:#8a6e62}
   .tagline{font-size:14px;color:#a07a6a;max-width:360px}
   main small.credit{font-size:11px;opacity:.8;margin-top:auto;padding-bottom:12px}
   /* ---------- chế độ cửa sổ: web (mặc định) | overlay (cửa sổ trong suốt trên desktop) | panel (cửa sổ cài đặt) ---------- */
@@ -118,6 +120,13 @@
   #extBar b{font-variant-numeric:tabular-nums}
   #extBar button{padding:8px 16px;border-radius:18px;font-size:14px}
   #extBar button:disabled{background:#eadbd3;color:#8a6e62;cursor:default;transform:none}
+  /* thẻ mời bật "mèo ra ngoài" khi mở app Android */
+  #ovSheet{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:40;max-width:440px;margin:0 auto;padding:16px;border-radius:20px;background:#fff;box-shadow:0 10px 36px #0004;text-align:left;animation:sheet .3s ease-out}
+  @keyframes sheet{from{opacity:0;transform:translateY(24px)}}
+  #ovSheet b{display:block;font-size:17px;margin-bottom:4px}
+  #ovSheet p{margin:0 0 12px;font-size:14px;line-height:1.45;color:#6a564e}
+  #ovSheet ol{margin:0 0 12px;padding-left:20px;font-size:14px;line-height:1.55;color:#6a564e}
+  #ovSheet .acts{display:flex;gap:8px;justify-content:flex-end}
   @media(max-width:700px){main{padding-top:5vh}}
 </style>
 </head>
@@ -136,6 +145,7 @@
     <button id="music" class="sec" title="nhạc nền khi nghỉ">♪ Nhạc nền</button>
   </div>
   <div class="row" id="ovRow" hidden><label>🐱 Mèo ra ngoài màn hình chính</label><button id="ovBtn">Bật</button></div>
+  <div id="streak" aria-live="polite"></div>
   <div id="bondBox">
     <div class="bl"><b>❤ Độ thân thiết <span id="pLv">Lv 1</span></b><span id="pXp">0 / 8 điểm</span></div>
     <div class="bar"><div id="pBar"></div></div>
@@ -152,6 +162,10 @@
   <div class="tagline">Làm chăm chỉ đi, giờ nghỉ có mèo ghé chơi 🐾</div>
   <small class="credit">Nhạc: Lukrembo – Bread (freetouse.com) · Lông: Twemoji (CC-BY 4.0)</small>
 </main>
+<div id="ovSheet" role="dialog" aria-labelledby="ovTitle" hidden>
+  <b id="ovTitle"></b><div id="ovBody"></div>
+  <div class="acts"><button id="ovLater" class="sec"></button><button id="ovGo"></button></div>
+</div>
 
 <div id="stage">
   <div id="dim"></div>

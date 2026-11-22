@@ -45,6 +45,36 @@
   const set = (o) => { Object.assign(data, o); save(); ls.forEach((f) => f({ ...data })); };
   const phase = (p) => set({ phase: p, endsAt: Date.now() + (p === 'work' ? data.workMin : data.breakMin) * 60000 });
   window.KS = { get: () => ({ ...data }), on: (f) => ls.push(f), set, skipBreak: () => phase('work') };
+  // ---------- Chuỗi Pomodoro: mốc 2 / 4 / 8 phiên, mèo ăn mừng ở giờ nghỉ ngay sau đó ----------
+  const SKEY = 'kitten2-streak', CKEY = 'kitten2-celebrate';
+  const dayOf = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  const readStreak = () => { try { return { n: 0, last: 0, day: '', ...JSON.parse(localStorage.getItem(SKEY) || '{}') }; } catch (_) { return { n: 0, last: 0, day: '' }; } };
+  const tierOf = (n) => (n % 8 === 0 ? 3 : n % 4 === 0 ? 2 : n === 2 ? 1 : 0);
+  const renderStreak = () => {
+    const el = $('#streak'); if (!el) return;
+    const s = readStreak(), n = s.day === dayOf(Date.now()) ? s.n : 0, on = n ? ((n - 1) % 4) + 1 : 0;
+    el.textContent = '🐾'.repeat(on) + '○'.repeat(4 - on) + ` Chuỗi hôm nay: ${n}`;
+  };
+  window.KS_streak = {
+    // at: lúc phiên làm việc kết thúc. App và dịch vụ nền Android có thể cùng báo một phiên nên bỏ qua báo trùng
+    complete(at) {
+      const s = readStreak(); if (!at || at < s.last + 90000) return;
+      const gap = (data.workMin + data.breakMin) * 60000 + 30 * 60000;
+      const n = s.day === dayOf(at) && at - s.last <= gap ? s.n + 1 : 1, tier = tierOf(n);
+      try {
+        localStorage.setItem(SKEY, JSON.stringify({ n, last: at, day: dayOf(at) }));
+        if (tier) localStorage.setItem(CKEY, JSON.stringify({ tier, n, at }));
+      } catch (_) {}
+      renderStreak();
+    },
+    take() {     // lấy màn ăn mừng đang chờ (chỉ dùng một lần, quá giờ nghỉ thì bỏ)
+      let c = null; try { c = JSON.parse(localStorage.getItem(CKEY) || 'null'); localStorage.removeItem(CKEY); } catch (_) {}
+      return c && Date.now() - c.at < data.breakMin * 60000 ? c : null;
+    },
+    reset() { try { localStorage.removeItem(SKEY); localStorage.removeItem(CKEY); } catch (_) {} renderStreak(); },
+  };
+  if (OWN && q.get('count') === '1') KS_streak.complete(Number(q.get('at')));
+  renderStreak(); addEventListener('storage', (ev) => { if (ev.key === SKEY) renderStreak(); });
   for (const k of ['workMin', 'breakMin']) { $('#' + k).value = data[k]; $('#' + k).onchange = () => set({ [k]: Number($('#' + k).value) }); }
   $('#volume').value = data.volume; $('#volume').oninput = () => set({ volume: Number($('#volume').value) });
   const mus = () => { $('#music').classList.toggle('sec', !data.music); $('#music').style.opacity = data.music ? 1 : .5; };
@@ -67,17 +97,38 @@
   function ovSync() {
     if (!OV || !ovOn()) return;
     if (data.phase === 'idle') OV.stop().catch(() => {});
-    else OV.schedule({ breakAt: data.phase === 'work' ? data.endsAt : data.endsAt - data.breakMin * 60000, workMin: data.workMin, breakMin: data.breakMin }).catch(() => {});
+    else OV.schedule({ breakAt: data.phase === 'work' ? data.endsAt : data.endsAt - data.breakMin * 60000, workMin: data.workMin, breakMin: data.breakMin, count: data.phase === 'work' }).catch(() => {});
   }
   if (OV) {
     const row = $('#ovRow'), btn = $('#ovBtn'); row.hidden = false;
     const label = () => { btn.textContent = ovOn() ? 'Đang bật ✓' : 'Bật'; btn.classList.toggle('sec', ovOn()); };
     // nhớ việc đã bấm Bật qua lần tải lại (Android có thể tạo lại trang khi quay về từ Cài đặt)
     const asked = () => localStorage.getItem('kitten2-ov-ask') === '1';
+    const SNOOZE = 'kitten2-ov-snooze', sheet = $('#ovSheet');
+    // thẻ mời: 'ask' (lần đầu) | 'stuck' (đã sang Cài đặt mà chưa bật được, thường do "cài đặt bị hạn chế") | 'done'
+    const showSheet = (kind, sdk) => {
+      const T = {
+        ask: ['Cho mèo ra màn hình chính?', '<p>Cấp quyền <b style="display:inline;font-size:inherit">Hiển thị trên ứng dụng khác</b> để tới giờ nghỉ mèo đi ra ngay trên màn hình bạn đang dùng.</p>', 'Để sau', 'Bật ngay'],
+        stuck: ['Chưa bật được quyền', sdk >= 33 ? '<p>Nếu công tắc bị mờ, Android đang chặn vì app cài từ file APK:</p><ol><li>Bấm <b style="display:inline;font-size:inherit">Mở cài đặt app</b></li><li>Chọn dấu ⋮ ở góc trên bên phải</li><li>Chọn <b style="display:inline;font-size:inherit">Cho phép cài đặt bị hạn chế</b></li><li>Quay lại đây, bấm Bật lại</li></ol>' : '<p>Hãy gạt bật cho Kitten Pomodoro trong trang cài đặt rồi quay lại app.</p>', 'Để sau', sdk >= 33 ? 'Mở cài đặt app' : 'Bật lại'],
+        done: ['Xong rồi 🐱', '<p>Tới giờ nghỉ, mèo sẽ ra ngoài màn hình chính.</p>', '', 'OK'],
+      }[kind];
+      $('#ovTitle').textContent = T[0]; $('#ovBody').innerHTML = T[1];
+      const later = $('#ovLater'), go = $('#ovGo'); later.textContent = T[2]; later.hidden = !T[2]; go.textContent = T[3];
+      later.onclick = () => { localStorage.removeItem('kitten2-ov-ask'); localStorage.setItem(SNOOZE, String(Date.now() + 3 * 864e5)); sheet.hidden = true; };
+      go.onclick = () => {
+        if (kind === 'done') { sheet.hidden = true; return; }
+        localStorage.setItem('kitten2-ov-ask', '1');
+        if (kind === 'stuck' && sdk >= 33) { sheet.dataset.kind = 'settings'; OV.openAppSettings(); } else OV.requestPermission();
+      };
+      sheet.dataset.kind = kind; sheet.hidden = false;
+    };
     const check = async () => {
-      const { canDraw } = await OV.status();
-      if (canDraw && asked()) { localStorage.removeItem('kitten2-ov-ask'); localStorage.setItem('kitten2-ov', '1'); ovSync(); location.reload(); }
-      if (!canDraw && ovOn()) { localStorage.removeItem('kitten2-ov'); location.reload(); }
+      const { canDraw, sdk } = await OV.status();
+      if (canDraw && asked()) { localStorage.removeItem('kitten2-ov-ask'); localStorage.setItem('kitten2-ov', '1'); localStorage.setItem('kitten2-ov-done', '1'); ovSync(); location.reload(); return; }
+      if (!canDraw && ovOn()) { localStorage.removeItem('kitten2-ov'); location.reload(); return; }
+      if (canDraw) { sheet.hidden = true; if (localStorage.getItem('kitten2-ov-done')) { localStorage.removeItem('kitten2-ov-done'); showSheet('done', sdk); } return; }
+      if (asked()) { if (sheet.dataset.kind === 'settings') showSheet('ask', sdk); else showSheet('stuck', sdk); }
+      else if (Date.now() > Number(localStorage.getItem(SNOOZE) || 0)) showSheet('ask', sdk);
     };
     btn.onclick = async () => {
       if (ovOn()) { localStorage.removeItem('kitten2-ov'); await OV.stop().catch(() => {}); location.reload(); return; }
@@ -88,12 +139,12 @@
     label(); check().catch(() => {}); ovSync(); ls.push(ovSync);
     $('#test').addEventListener('click', () => { if (ovOn()) setTimeout(() => OV.home().catch(() => {}), 400); });
   }
-  $('#start').onclick = () => phase('work'); $('#stop').onclick = () => set({ phase: 'idle', endsAt: 0 }); $('#test').onclick = () => phase('break');
+  $('#start').onclick = () => phase('work'); $('#stop').onclick = () => { KS_streak.reset(); set({ phase: 'idle', endsAt: 0 }); }; $('#test').onclick = () => phase('break');
   setInterval(() => {
     const left = Math.max(0, data.endsAt - Date.now());
     $('#time').textContent = data.phase === 'idle' ? '--:--' : String(Math.floor(left / 60000)).padStart(2, '0') + ':' + String(Math.floor(left / 1000) % 60).padStart(2, '0');
     $('#phase').textContent = { idle: 'Đang rảnh', work: 'Đang làm việc', break: 'Đang nghỉ với mèo' }[data.phase];
-    if (MODE !== 'overlay' && data.phase !== 'idle' && left === 0) phase(data.phase === 'work' ? 'break' : 'work');
+    if (MODE !== 'overlay' && data.phase !== 'idle' && left === 0) { if (data.phase === 'work') KS_streak.complete(data.endsAt); phase(data.phase === 'work' ? 'break' : 'work'); }
     if (OWN && data.phase === 'break' && left === 0) set({ phase: 'idle' });
   }, 300);
   if (q.get('tool')) addEventListener('load', () => document.querySelector(`[data-tool="${q.get('tool')}"]`).click());

@@ -20,7 +20,14 @@ public class KittenOverlayPlugin extends Plugin {
     @PluginMethod public void status(PluginCall call) {
         JSObject r = new JSObject();
         r.put("canDraw", Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(getContext()));
+        r.put("sdk", Build.VERSION.SDK_INT);
         call.resolve(r);
+    }
+
+    @PluginMethod public void openAppSettings(PluginCall call) {     // trang app: có mục ⋮ "Cho phép cài đặt bị hạn chế"
+        Context c = getContext();
+        c.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        call.resolve();
     }
 
     @PluginMethod public void requestPermission(PluginCall call) {
@@ -36,7 +43,8 @@ public class KittenOverlayPlugin extends Plugin {
         Intent i = new Intent(c, OverlayService.class)
             .putExtra("breakAt", (long) (double) call.getDouble("breakAt", (double) System.currentTimeMillis()))
             .putExtra("workMin", call.getInt("workMin", 25))
-            .putExtra("breakMin", call.getInt("breakMin", 5));
+            .putExtra("breakMin", call.getInt("breakMin", 5))
+            .putExtra("count", call.getBoolean("count", true));      // false: giờ nghỉ thử / app đã tự tính phiên này
         ContextCompat.startForegroundService(c, i);
         call.resolve();
     }
