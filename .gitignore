@@ -33,3 +33,9 @@ android-app/android/local.properties
 
 # Extension: bản sao kitten2 sinh bởi extension/sync.js
 extension/kitten/
+
+# Clip nhẹ sinh tự động cho Android (tools/build_lite_clips.sh)
+android-app/clips-lite/
+
+# Lối tắt Windows
+*.lnk

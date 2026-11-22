@@ -22,6 +22,7 @@ Trong giờ nghỉ sẽ có nút nổi **🐾** (có đồng hồ đếm ngượ
 - **Kéo nút 🐾** để đổi vị trí; nó tự dính vào mép trái/phải và mờ đi khi không dùng.
 - Mèo thỉnh thoảng nhảy lên nửa trên màn hình, nằm ngủ, đuổi theo đồ chơi.
 - **Độ thân thiết:** xoa đầu +1, ăn bánh +2, vồ trúng lông +3. Xem thanh Lv ở cửa sổ cài đặt (mục "Cách tăng điểm").
+- **Chuỗi Pomodoro:** hoàn thành liên tiếp 2 / 4 / 8 phiên, mèo ăn mừng ở giờ nghỉ ngay sau đó (+5 / +15 / +40 điểm, từ mốc 4 có thêm 3 bánh). Chạm vào mèo để bỏ qua. Bấm Dừng, nghỉ quá 30 phút hoặc sang ngày mới thì chuỗi về 0. Tính năng này có ở bản laptop, Android và web.
 
 ---
 
@@ -56,11 +57,11 @@ Mẹo: bấm **Thử giờ nghỉ ngay** để xem mèo mà không phải chờ 
 > APK này là bản debug ký tạm, dùng để thử trên máy của bạn. Muốn đăng Google Play thì cần build bản release có khóa ký riêng.
 
 **Mèo ra ngoài màn hình chính (nên bật)**
-1. Trong app, bấm **Bật** ở dòng *🐱 Mèo ra ngoài màn hình chính*.
-2. Android mở trang cài đặt *Hiển thị trên các ứng dụng khác*: bật cho **Kitten Pomodoro** rồi bấm quay lại.
-3. Từ giờ trong giờ nghỉ mèo đi lại trên màn hình chính và đè lên mọi app. Chỗ không có mèo vẫn chạm xuyên xuống app bên dưới bình thường. Mèo leo được nhiều tầng (màn hình dọc có 4 tầng).
-4. App hiện một thông báo cố định "Mèo tới lúc HH:mm" để đếm giờ cả khi bạn đã thoát app; bấm **Tắt mèo** trên thông báo để dừng.
-5. Trên Android 12 trở lên mèo hơi trong (độ mờ 80%): đây là điều kiện của Android để chạm được xuyên qua lớp phủ.
+1. Mở app lần đầu sẽ có thẻ *Cho mèo ra màn hình chính?*: bấm **Bật ngay** (hoặc bấm **Bật** ở dòng *🐱 Mèo ra ngoài màn hình chính*).
+2. Android mở trang cài đặt *Hiển thị trên các ứng dụng khác*: chọn **Kitten Pomodoro**, gạt bật rồi quay lại app. Nếu công tắc bị mờ (Android 13+ với app cài từ APK), app sẽ hướng dẫn mở *⋮ → Cho phép cài đặt bị hạn chế*.
+3. Từ giờ trong giờ nghỉ mèo đi lại trên màn hình chính và đè lên mọi app, rõ nét 100%. Vùng ngay quanh mèo nhận chạm cho mèo; phần còn lại của màn hình dùng bình thường. Khi đang cầm **Cần câu**, cả màn hình dành cho việc chơi với mèo; chọn lại **Bàn tay** để dùng app bên dưới.
+4. Mèo đang chắn chỗ? Kéo mèo lên cao rồi thả: mèo đáp xuống tầng ngay dưới chỗ thả và ở đó một lúc. Hất nhanh lên trên thì mèo bay lên tầng cao nhất. Xoay ngang máy thì mèo tự đáp xuống cạnh dưới mới và đi theo chiều ngang.
+5. App hiện một thông báo cố định "Mèo tới lúc HH:mm" để đếm giờ cả khi bạn đã thoát app; bấm **Tắt mèo** trên thông báo để dừng.
 6. Máy Xiaomi/Oppo/Vivo/Samsung: nếu mèo không tới đúng giờ, vào cài đặt pin của app chọn **Không giới hạn** (để hệ thống không tắt app chạy nền).
 
 **Sử dụng**
