@@ -1,17 +1,28 @@
 {
   "manifest_version": 3,
-  "name": "Kitten Pomodoro – Mèo canh lướt web",
-  "short_name": "Kitten Pomodoro",
-  "version": "2.0.0",
-  "description": "Lướt mạng xã hội lâu quá là mèo trắng tới ngồi lên màn hình. Xoa đầu, câu lông, cho ăn bánh, có tiếng kêu và gừ gừ.",
+  "name": "__MSG_extName__",
+  "short_name": "Kitten Playbreak",
+  "version": "2.2.0",
+  "description": "__MSG_extDesc__",
+  "default_locale": "en",
+  "minimum_chrome_version": "110",
   "permissions": ["storage", "scripting", "activeTab"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Kitten Pomodoro",
+    "default_title": "Kitten Playbreak",
     "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png" }
   },
   "content_scripts": [
-    { "matches": ["http://*/*", "https://*/*"], "js": ["content.js"], "run_at": "document_idle" }
+    {
+      "matches": [
+        "*://*.facebook.com/*", "*://*.youtube.com/*", "*://*.tiktok.com/*", "*://*.instagram.com/*",
+        "*://*.x.com/*", "*://*.twitter.com/*", "*://*.reddit.com/*", "*://*.threads.net/*", "*://*.threads.com/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
   ],
   "web_accessible_resources": [
     { "resources": ["kitten/index.html"], "matches": ["http://*/*", "https://*/*"] }

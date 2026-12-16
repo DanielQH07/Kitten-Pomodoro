@@ -21,15 +21,22 @@
       for (const k of ['volume', 'music', 'hard']) if (ch[k]) data[k] = ch[k].newValue;
       emit();
     });
+    for (const el of document.querySelectorAll('[data-en]')) el.textContent = tr(el.textContent, el.dataset.en);
+    $('#fab').setAttribute('aria-label', tr('Công cụ của mèo', 'Cat tools'));
     const shoo = $('#shoo'), left = $('#extLeft');
     const need = () => { if (!data.hard || !window.K2) return 0; const s = K2.session; return Math.max(0, HARD - (s.pets + s.catches + s.treats)); };
     shoo.onclick = () => { if (!need()) leave(); };
+    // nút đuổi mèo để kín: bấm đồng hồ mới hiện, tự ẩn lại sau 6 giây
+    const pill = $('#extPill'); let hideT = 0;
+    const openShoo = (on) => { shoo.hidden = !on; pill.setAttribute('aria-expanded', on); clearTimeout(hideT); if (on) hideT = setTimeout(() => openShoo(false), 6000); };
+    pill.setAttribute('aria-label', tr('Thời gian mèo còn ở lại. Bấm để đuổi mèo', 'Time left with the cat. Press to shoo it'));
+    pill.onclick = () => openShoo(shoo.hidden); ls.push((s) => { if (s.phase !== 'break') openShoo(false); });
     setInterval(() => {
       const l = Math.max(0, data.endsAt - Date.now());
       if (data.phase === 'break' && l === 0) { data.phase = 'idle'; emit(); }
       left.textContent = fmt(l);
       const n = need(); shoo.disabled = n > 0;
-      shoo.textContent = n ? `Chơi với mèo thêm ${n} lần mới đuổi được` : 'Đuổi mèo 👋';
+      shoo.textContent = n ? tr(`Chơi với mèo thêm ${n} lần mới đuổi được`, `Play with the cat ${n} more time${n > 1 ? 's' : ''} first`) : tr('Đuổi mèo', 'Shoo the cat');
     }, 300);
     return;
   }
@@ -150,4 +157,8 @@
   if (q.get('tool')) addEventListener('load', () => document.querySelector(`[data-tool="${q.get('tool')}"]`).click());
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 })();
-if (document.documentElement.dataset.mode !== 'panel') { const s = document.createElement('script'); s.src = 'engine.js'; document.body.appendChild(s); }
+// Khung vừa tạo có thể còn 0×0 (trang nặng như YouTube): engine tính cỡ mèo và vị trí theo khung nên phải chờ có kích thước thật
+if (document.documentElement.dataset.mode !== 'panel') (function start() {
+  if (!innerWidth || !innerHeight) { setTimeout(start, 50); return; }
+  const s = document.createElement('script'); s.src = 'engine.js'; document.body.appendChild(s);
+})();

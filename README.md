@@ -77,7 +77,7 @@ Chưa bật quyền thì mèo chỉ hiện trong app như trước.
 
 ---
 
-## 🧩 Extension Chrome: mèo canh lướt web
+## 🧩 Extension Chrome: Kitten Playbreak (mèo canh lướt web)
 
 Lướt Facebook, YouTube, TikTok… đủ số phút thì mèo tới ngồi lên trang, phủ một lớp mờ, chặn trang trong vài phút. Trong lúc đó vẫn xoa đầu, câu lông, cho ăn bánh như bản app, có tiếng kêu và gừ gừ.
 
@@ -88,12 +88,13 @@ Lướt Facebook, YouTube, TikTok… đủ số phút thì mèo tới ngồi lê
 
 **Bảng cài đặt** (bấm icon 🐱, tự lưu):
 - **Mèo tới sau (phút):** tổng thời gian bạn ở trên các trang đã chọn. Chỉ tính khi tab đang mở và cửa sổ Chrome đang được dùng.
-- **Mèo ở lại (phút):** mèo chặn trang bao lâu. Video đang xem tự dừng.
+- **Mèo ở lại (phút):** mèo chặn trang bao lâu. Video đang xem tự dừng, kể cả khi trang tự phát bài kế tiếp; video toàn màn hình được thoát ra để thấy mèo.
 - **Mèo khó đuổi:** nút *Đuổi mèo* bị khóa tới khi bạn chơi với mèo 5 lần (xoa đầu, cho ăn, mèo vồ trúng lông).
-- **Trang mèo canh:** Facebook, YouTube, YT Shorts, TikTok, Instagram, X, Reddit, Threads, cộng thêm trang tự nhập (mỗi dòng một trang, ví dụ `shopee.vn`, `youtube.com/shorts`).
+- **Trang mèo canh:** Facebook, YouTube, YT Shorts, TikTok, Instagram, X, Reddit, Threads, cộng thêm trang tự nhập (mỗi dòng một trang, ví dụ `shopee.vn`). Với trang tự nhập, bấm **Lưu trang và cho phép** để Chrome cấp quyền riêng cho trang đó.
 - Âm lượng, nhạc nền, thời gian đã lướt hôm nay, độ thân thiết, nút **Gọi mèo ngay** (gọi mèo ở tab đang mở).
+- Ngôn ngữ: tiếng Việt nếu Chrome dùng tiếng Việt, còn lại là tiếng Anh. Các trang mạng xã hội mở sẵn trước khi cài cần tải lại một lần.
 
-Khi mèo tới: thanh trên cùng hiện thời gian còn lại và nút **Đuổi mèo 👋**; nút 🐾 bên phải mở Bàn tay / Cần câu / Thả bánh.
+Khi mèo tới: đồng hồ nhỏ ở trên cùng hiện thời gian còn lại; bấm vào đồng hồ mới hiện nút **Đuổi mèo**; nút 🐾 bên phải mở Bàn tay / Cần câu / Thả bánh.
 
 Build lại: `node extension/sync.js` (chép engine + clip vào `extension/kitten/`) rồi *Load unpacked* thư mục `extension/`, hoặc `bash tools/package.sh` để ra file zip.
 
@@ -128,4 +129,4 @@ Mã nguồn chính: `kitten2/engine.js` (mèo, đồ chơi, âm thanh), `kitten2
 
 
 ## Ghi nguồn
-Nhạc nền: Lukrembo – *Bread* (freetouse.com). Lông vũ: Twemoji (CC-BY 4.0). Cần kiểm tra bản quyền các tiếng mèo kêu trước khi phát hành công khai.
+Nhạc và âm thanh: CC0. Lông vũ: Twemoji (CC BY 4.0). Video mèo: AI tạo bằng **MiniMax H3**, giấy phép không cho phân phối ở Mỹ, EU, Anh, Hàn Quốc nếu chưa xin phép. Chi tiết: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Quyền riêng tư của extension: [PRIVACY.md](PRIVACY.md).

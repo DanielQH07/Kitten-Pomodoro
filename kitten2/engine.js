@@ -38,7 +38,7 @@
     const before = level(); bond.xp += xp;
     try { localStorage.setItem(BKEY, JSON.stringify(bond)); } catch (e) {}
     renderBond();
-    if (level() > before) { toast(`Mèo thân với bạn hơn rồi! ❤ Lv ${level()}`); const [x, y] = headScreen(); hearts(x, y, 7); meow(true); }
+    if (level() > before) { toast(tr(`Mèo thân với bạn hơn rồi! ❤ Lv ${level()}`, `The cat likes you more! ❤ Lv ${level()}`)); const [x, y] = headScreen(); hearts(x, y, 7); meow(true); }
   }
   function renderBond() {
     const l = level(), a = lvXp(l), b = lvXp(l + 1);
@@ -103,7 +103,7 @@
     const pending = [];
     for (const [id, m] of Object.entries(man)) {
       const v = mkLayer(document.createElement('video'));
-      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; pending.push([v, `clips/${id}.webm`]);
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; pending.push([v, `clips/${id}.webm`, id]);
       if (m.zoom && m.zoom !== 1) { v.style.transformOrigin = `${AX}px ${FEET}px`; v.style.transform = `scale(${m.zoom})`; }
       clips[id] = { id, meta: m, el: v, dur: m.dur, zoom: m.zoom || 1, from: POSE_OF[m.start] || 'stand', to: POSE_OF[m.end] || 'stand' };
       const base = m.variant_of || id; (variants[base] = variants[base] || []).push(id);
@@ -111,17 +111,34 @@
     for (const [name, file] of Object.entries(POSE_IMG)) {
       const i = mkLayer(new Image()); i.src = `clips/pose_${file}.webp`; i.classList.add('pose'); posesImg[name] = i;
     }
-    // Tải trọn từng clip thành blob (không giữ 36 kết nối mở, tua tức thì, chạy tốt cả trên điện thoại)
-    let done = 0; const queue = pending.slice();
-    await Promise.all(Array.from({ length: 6 }, async () => {
-      for (let it; (it = queue.shift());) {
-        try { it[0].src = URL.createObjectURL(await (await fetch(it[1])).blob()); } catch (err) { it[0].src = it[1]; }
-        $('#loading').textContent = `Đang tải clip ${++done}/${pending.length}…`;
+    // Tải từng clip một, clip hay dùng trước: mở 36 video cùng lúc trên trang nặng (YouTube) làm nghẽn bộ giải mã,
+    // mèo vô hình và giật. Có ảnh đứng + clip đi bộ là mèo vào được ngay, phần còn lại tải nền.
+    const FIRST = ['walk', 'stand_to_sit', 'pet', 'groom', 'eat', 'held_dangle', 'sit_to_stand', 'run'];
+    const rank = (id) => { const i = FIRST.indexOf(id); return i < 0 ? FIRST.length : i; };
+    pending.sort((x, y) => rank(x[2]) - rank(y[2]));
+    let done = 0;
+    const load = async ([el, url]) => {
+      if (!el.src) {
+        // thành blob để tua tức thì và không giữ kết nối mở; lúc chờ mà mèo cần clip này thì ensure() đã gắn src thẳng
+        let src = url; try { src = URL.createObjectURL(await (await fetch(url)).blob()); } catch (err) {}
+        if (!el.src) el.src = src;
       }
-    }));
-    $('#loading').textContent = '';
+      await ready(el, 4000); $('#loading').textContent = ++done < pending.length ? `Đang tải clip ${done}/${pending.length}…` : '';
+    };
+    const rest = pending.slice(1);
+    await Promise.all([posesImg.stand.decode().catch(() => {}), Promise.race([load(pending[0]), new Promise((ok) => setTimeout(ok, 1500))])]);
+    (async () => { for (const it of rest) await load(it); })();
   }
-  const vid = (id) => pick(variants[id] || [id]);        // chọn ngẫu nhiên 1 trong các bản (seed) của clip
+  const isReady = (el) => el.tagName !== 'VIDEO' || el.readyState >= 2;
+  const ready = (el, ms) => new Promise((ok) => { if (isReady(el)) return ok(); const t = setTimeout(ok, ms), f = () => { clearTimeout(t); ok(); }; el.addEventListener('loadeddata', f, { once: true }); el.addEventListener('error', f, { once: true }); });
+  const ensure = (c) => { if (!c.el.src) c.el.src = `clips/${c.id}.webm`; };      // cần ngay mà chưa tới lượt tải
+  // hiện video nếu đã có hình; chưa có thì tạm hiện ảnh tư thế để mèo không bao giờ vô hình
+  function showVideo(el, pose) {
+    if (isReady(el)) return show(el);
+    show(posesImg[pose]);
+    ready(el, 15000).then(() => { if (cat.clipEl === el && isReady(el)) show(el); });
+  }
+  const vid = (id) => { const all = variants[id] || [id], ok = all.filter((v) => clips[v] && isReady(clips[v].el)); return pick(ok.length ? ok : all); };        // chọn ngẫu nhiên 1 trong các bản (seed), ưu tiên bản đã tải xong
   function show(el) {
     if (curLayer === el) return;
     const prev = curLayer; curLayer = el;
@@ -152,7 +169,7 @@
     if (target() && (p === 'stand' || p === 'sit')) cat.idleDur = 0.12;
     if (treats.length) cat.idleDur = 0.12;                   // đang có bánh: không nằm ì ở bất kỳ tư thế nào
     if (p === 'lie' && clips.sleep) {        // ngủ: video thở đều lặp lại thay cho ảnh tĩnh
-      const el = clips.sleep.el; el.loop = true; el.playbackRate = 1; cat.clip = 'sleep'; cat.clipEl = el;
+      ensure(clips.sleep); const el = clips.sleep.el; el.loop = true; el.playbackRate = 1; cat.clip = 'sleep'; cat.clipEl = el;
       if (el.paused) el.play().then(() => { if (cat.clipEl === el) show(el); }).catch(() => show(posesImg.lie)); else show(el);
     } else show(posesImg[p]);
     updatePurr();
@@ -162,6 +179,7 @@
     const c = clips[id]; if (!c) return setPose(cat.pose);
     cat.mode = 'clip'; cat.clip = id; cat.clipEl = c.el; cat.cues = (o.cues || []).map(([t, fn]) => [t, fn, false]);
     cat.onend = o.onend || (() => setPose(c.to)); cat.move = o.move || null; cat.clipDur = c.dur; cat.pose = c.to; cat.loop = !!o.loop;
+    ensure(c); cat.clipAt = now_();
     const el = c.el; el.loop = !!o.loop; el.playbackRate = (o.rate || 1) * (cel ? 1.5 : 1);      // ăn mừng: nhịp nhanh, gọn
     try { el.currentTime = o.start || 0; } catch (e) {}
     el.play().then(() => {
@@ -286,9 +304,9 @@
   }
   function playWalkLoop(rate) {
     const c = clips.walk; if (!c) return;
-    cat.clip = 'walk'; cat.clipEl = c.el; c.el.loop = true; c.el.playbackRate = rate;
+    ensure(c); cat.clip = 'walk'; cat.clipEl = c.el; c.el.loop = true; c.el.playbackRate = rate;
     if (c.el.paused) c.el.play().catch(() => {});
-    show(c.el); cat.cues = []; cat.loop = true;
+    showVideo(c.el, 'stand'); cat.cues = []; cat.loop = true;
   }
   function startWalk(dir, fast = false) {
     cat.mode = 'walk'; cat.pose = 'stand'; cat.walkT = 0; cat.walkFor = rnd(4, 10); cat.fast = fast;
@@ -379,7 +397,7 @@
     if (Math.abs(tg.x - cat.px) < catW() * 0.7) {
       sparkle(tg.x, tg.y); sfx(pick(['trill1', 'trill2']), 0.9); toyHide = now_() + 900;
       session.catches++; bond.catches++; gain(3);
-      const c = ++combo.n; combo.t = now_(); toast(c > 1 ? `Bắt được! x${c} 🔥` : 'Bắt được! ✨', 1600);
+      const c = ++combo.n; combo.t = now_(); toast(tr('Bắt được!', 'Got it!') + (c > 1 ? ` x${c} 🔥` : ' ✨'), 1600);
     }
   }
   const combo = { n: 0, t: 0 };
@@ -440,10 +458,10 @@
   // bánh thưởng
   const treats = []; let treatsLeft = 3;
   function dropTreat(x, y) {
-    if (treatsLeft <= 0) { toast('Hết bánh cho giờ nghỉ này rồi 🐟', 1800); return; }
+    if (treatsLeft <= 0) { toast(tr('Hết bánh cho giờ nghỉ này rồi 🐟', 'No more treats this break 🐟'), 1800); return; }
     cel = null; treatsLeft--; renderTreat();
-    const el = document.createElement('div'); el.className = 'treat'; el.textContent = '🐟'; stage.appendChild(el);
-    treats.push({ x: clamp(x, 40, innerWidth - 40), y, vy: 0, el, landed: false });
+    const el = document.createElement('div'); el.className = 'treat'; el.textContent = '🐟'; stage.appendChild(el); x = clamp(x, 40, innerWidth - 40); el.style.transform = `translate(${x - 18}px,${y - 30}px)`;
+    treats.push({ x, y, vy: 0, el, landed: false });
     hurry();
   }
   function eatTreat() {
@@ -551,7 +569,7 @@
   function startDrag() {
     cat.mode = 'held'; cat.pose = 'held'; cat.held = {}; cat.heldSince = now_(); A.hiss = false; cat.clip = null; cat.clipEl = null; cat.onend = null; cat.move = null;
     cat.edge = 0; cat.angle = 0; cat.jump = null; cat.turnA = null; cat.zoom = false; cat.floor = 0;
-    const c = clips.held_dangle; if (c) { c.el.loop = true; c.el.currentTime = 0; c.el.play().catch(() => {}); show(c.el); cat.clipEl = c.el; } else show(posesImg.held);
+    const c = clips.held_dangle; if (c) { ensure(c); c.el.loop = true; c.el.currentTime = 0; c.el.play().catch(() => {}); cat.clipEl = c.el; showVideo(c.el, 'held'); } else show(posesImg.held);
     meow(true); updatePurr(); document.body.classList.add('dragging');
   }
   function endDrag(flick = false) {
@@ -592,7 +610,8 @@
   function tick(now) {
     const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
     requestAnimationFrame(tick);
-    if (!clips.walk || !posesImg.stand) return;
+    if (!clips.walk || !posesImg.stand || !innerWidth || !innerHeight) return;
+    if (!Number.isFinite(cat.u + cat.px + cat.py + cat.scale)) { cat.scale = PLAY(); cat.u = cat.px = innerWidth / 2; cat.py = HV(); cat.edge = cat.floor = cat.angle = 0; cat.jump = null; cat.exit = cat.enter = false; setPose('stand'); }      // phòng hờ: vị trí hỏng thì đưa mèo về giữa
     const vw = innerWidth, vh = HV();
     const visible = blocking || cat.exit;
     catEl.style.display = shadow.style.display = visible ? '' : 'none';
@@ -638,14 +657,15 @@
     } else if (cat.mode === 'idle') {
       if (cat.idleT > (cel ? Math.min(0.15, cat.idleDur) : cat.idleDur) && !cat.turnA) decide();
     } else if (cat.mode === 'clip') {
-      for (const q of cat.cues) if (!q[2] && t >= q[0]) { q[2] = true; q[1](); }
+      if (el && t === 0 && !isReady(el) && now_() - cat.clipAt > 5000) { const f = cat.onend; cat.onend = null; cat.move = null; f ? f() : setPose(cat.pose); }      // clip không tải nổi: bỏ qua, đừng đứng hình
+      else for (const q of cat.cues) if (!q[2] && t >= q[0]) { q[2] = true; q[1](); }
       if (cat.move) cat.move(t, dt);
       if (cat.clipEl && (cat.clipEl.ended || t >= (cat.clipDur || 0) - 0.03) && !cat.loop) { const f = cat.onend; cat.onend = null; cat.move = null; f ? f() : setPose(cat.pose); }
     } else if (cat.mode === 'fall') {
       if (cat.py >= cat.fall.y - 0.5) { const id = vid('land'), th = cue(id, 'thump', 0.48); play(id, { start: Math.max(0, th - 0.2), rate: 1.2, cues: [[th, () => landFx(1)]], onend: () => { setPose('stand'); cat.idleDur = 0.5; } }); }
     } else if (cat.mode === 'held') {
       const hsec = (now_() - cat.heldSince) / 1000;
-      if (hsec > 4 && !A.hiss) { A.hiss = true; sfx('hiss', 1); const c = clips.hiss_squirm; if (c) { c.el.loop = true; c.el.currentTime = 0; c.el.play().catch(() => {}); show(c.el); cat.clipEl = c.el; } }
+      if (hsec > 4 && !A.hiss) { A.hiss = true; sfx('hiss', 1); const c = clips.hiss_squirm; if (c) { ensure(c); c.el.loop = true; c.el.currentTime = 0; c.el.play().catch(() => {}); cat.clipEl = c.el; showVideo(c.el, 'held'); } }
     }
 
     // hướng + nhảy nhẹ khi quay đầu
@@ -759,7 +779,7 @@
   document.addEventListener('mouseleave', () => { ptr.inside = false; });
   addEventListener('pointerdown', (e) => {
     ptr.x = e.clientX; ptr.y = e.clientY; ptr.inside = true; ptr.t = now_(); ptr.down = true; ptr.touch = e.pointerType === 'touch';
-    if (e.target.closest('#assist')) return;
+    if (e.target.closest('#assist, #extBar')) return;
     ptr.jab = now_();
     const z = zoneAt(e.clientX, e.clientY, ptr.touch ? 3 : 1);
     if (z) cel = null;                                   // chạm vào mèo: bỏ qua màn ăn mừng
@@ -888,7 +908,7 @@
   let sizeTimer = 0, oldLevels = nLevels();
   addEventListener('resize', () => { clearTimeout(sizeTimer); sizeTimer = setTimeout(onSize, 180); });      // chờ xoay xong: Android báo vài kích thước trung gian
   function onSize() {
-    const w = innerWidth, h = innerHeight; if (w === sizeW && h === sizeH) return;
+    const w = innerWidth, h = innerHeight; if (!w || !h || (w === sizeW && h === sizeH)) return;      // khung tạm về 0 (bị ẩn): giữ cỡ cũ, nếu không sẽ chia cho 0
     const rotated = (w > h) !== (sizeW > sizeH), rx = w / sizeW, oldN = oldLevels, oldF = cat.floor || 0; sizeW = w; sizeH = h;
     for (const t of treats) { t.x = clamp(t.x * rx, 40, w - 40); t.landed = false; }
     if (!cat.started || !(blocking || cat.exit)) { oldLevels = nLevels(); return; }
@@ -920,7 +940,7 @@
       cel = null; blocking = false; cat.enter = false; cat.exit = true; treats.splice(0).forEach((t) => t.el.remove());
       if (cat.mode === 'held' || cat.mode === 'fall') { document.body.classList.remove('dragging'); cat.mode = 'idle'; }
       cat.pose = 'stand'; startWalk(cat.u < innerWidth / 2 ? -1 : 1, true); dim.classList.remove('on'); bubble.classList.remove('on'); document.body.classList.remove('blocking'); musicOn(false);
-      toast(`Giờ nghỉ: xoa đầu ${session.pets} · bắt được ${session.catches} · ăn ${session.treats} bánh 🐾`, 6000);
+      toast(tr(`Giờ nghỉ: xoa đầu ${session.pets} · bắt được ${session.catches} · ăn ${session.treats} bánh 🐾`, `This break: ${session.pets} pets · ${session.catches} catches · ${session.treats} treats 🐾`), 6000);
     }
     if (!state.music) musicOn(false); else if (blocking) musicOn(true);
     if (A.master) A.master.gain.value = state.volume;

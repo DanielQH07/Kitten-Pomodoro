@@ -1,70 +1,89 @@
 <!doctype html>
-<html lang="vi">
+<html>
 <head>
 <meta charset="utf-8">
-<title>Kitten Pomodoro</title>
+<title>Kitten Playbreak</title>
 <style>
   *{box-sizing:border-box}
-  body{margin:0;width:340px;padding:16px 16px 12px;background:#fff3ea;color:#3b2f2f;font:14px system-ui,sans-serif}
-  h1{margin:0 0 2px;font-size:18px;display:flex;align-items:center;gap:8px}
-  h1 img{width:28px;height:28px;border-radius:8px}
-  .sub{color:#a07a6a;font-size:12.5px;margin-bottom:12px}
-  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  label.f{display:block;font-size:12.5px;color:#6a564e}
-  label.f input{display:block;width:100%;margin-top:4px;padding:8px 10px;font:600 16px system-ui;border:1px solid #e3cfc4;border-radius:10px;background:#fff;color:#3b2f2f}
-  .chk{display:flex;align-items:center;gap:7px;font-size:13px;margin:8px 0;cursor:pointer}
-  .chk input{accent-color:#e07f74;width:16px;height:16px;margin:0}
-  h2{font-size:12.5px;color:#6a564e;font-weight:600;margin:14px 0 6px;display:flex;justify-content:space-between;align-items:center}
-  h2 button{padding:2px 8px;font-size:11.5px;background:#eadbd3;border-radius:8px}
-  .sites{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 8px}
-  .sites .chk{margin:4px 0;font-size:12.5px}
-  textarea{width:100%;height:46px;margin-top:4px;padding:6px 8px;font:12.5px ui-monospace,monospace;border:1px solid #e3cfc4;border-radius:10px;resize:vertical;background:#fff;color:#3b2f2f}
-  .row{display:flex;align-items:center;gap:10px}
-  input[type=range]{flex:1;accent-color:#e07f74}
-  .card{margin-top:12px;padding:10px 12px;border-radius:14px;background:#ffffffb0;box-shadow:0 2px 10px #0001}
-  .card .bl{display:flex;justify-content:space-between;font-size:13px;color:#6a564e}
-  .bar{height:8px;margin:6px 0 2px;border-radius:5px;background:#f3e4db;overflow:hidden}
-  .bar div{height:100%;width:0;background:linear-gradient(90deg,#f4a9a0,#ef6f8e);border-radius:5px;transition:width .4s}
-  #next{font-size:13px;margin-bottom:4px}
-  #usage{font-size:12px;color:#8a6e62;line-height:1.55}
-  button{padding:10px 14px;border:0;border-radius:12px;background:#f4a9a0;color:#3b2f2f;font:600 14px system-ui;cursor:pointer}
-  button:hover{background:#f19a90}
-  button.sec{background:#eadbd3}
-  #call{width:100%;margin-top:12px}
-  #msg{min-height:16px;margin-top:6px;font-size:12px;color:#a07a6a;text-align:center}
-  small{display:block;font-size:11px;color:#a07a6a;margin-top:6px;text-align:center}
+  body{margin:0;width:340px;padding:14px 16px;background:#fff6ef;color:#3b2f2f;font:14px/1.45 system-ui,sans-serif}
+  button,input,textarea{font:inherit;color:inherit}
+  button{border:0;cursor:pointer}
+  :focus-visible{outline:2px solid #b4534a;outline-offset:2px}
+  :disabled{opacity:.55;cursor:default}
+  .hero{display:flex;align-items:center;gap:12px}
+  .hero img{width:104px;height:78px;object-fit:contain;flex:none}
+  h1{margin:0;font-size:17px}
+  #next{font-size:13.5px;color:#6a4c40}
+  .step{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+  .step>span{font-size:14px}
+  .num{display:flex;align-items:center;background:#fff;border-radius:12px;padding:3px}
+  .num button{width:30px;height:30px;border-radius:9px;background:#fbe3da;font-size:18px;line-height:1}
+  .num button:hover{background:#f7d0c4}
+  .num input{width:40px;border:0;background:none;text-align:center;font-weight:600;font-size:15px;appearance:textfield;-moz-appearance:textfield}
+  .num input::-webkit-inner-spin-button{display:none}
+  h2{margin:16px 0 7px;font-size:14px;font-weight:600}
+  .sites{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{position:relative;cursor:pointer}
+  .chip input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:inherit}
+  .chip span{display:block;padding:5px 11px;border-radius:15px;background:#fff;color:#75594d;font-size:13px}
+  .chip input:checked+span{background:#f4a9a0;color:#3b2f2f;font-weight:600}
+  .chip input:checked+span::before{content:"✓ "}
+  .chip input:focus-visible+span{outline:2px solid #b4534a;outline-offset:2px}
+  #call{width:100%;margin-top:16px;padding:11px;border-radius:14px;background:#b4534a;color:#fff;font-weight:600;font-size:15px}
+  #call:hover{background:#9f463e}
+  #msg{min-height:18px;margin-top:4px;font-size:12.5px;color:#75594d;text-align:center}
+  details{border-top:1px solid #f0dccf;padding-top:10px}
+  summary{cursor:pointer;font-weight:600;font-size:13.5px}
+  .chk{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:13.5px;cursor:pointer}
+  .chk input{accent-color:#b4534a;width:16px;height:16px;margin:2px 0 0;flex:none}
+  .hint{font-size:12.5px;color:#75594d}
+  .note{font-size:12.5px;color:#8a3f36;margin-top:5px}
+  .note:empty{display:none}
+  label.f{display:block;margin-top:12px;font-size:13.5px}
+  textarea{display:block;width:100%;height:58px;margin-top:4px;padding:7px 9px;font-size:13px;border:1px solid #e3cfc4;border-radius:10px;resize:vertical;background:#fff}
+  #add{width:100%;margin-top:6px;padding:8px;border-radius:10px;background:#f4a9a0;font-weight:600;font-size:13px}
+  #add[hidden]{display:none}
+  .row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13.5px}
+  input[type=range]{flex:1;min-width:0;accent-color:#b4534a}
+  #all{padding:0;background:none;color:#8a3f36;text-decoration:underline;font-size:12.5px;margin-top:8px}
+  .bond{display:flex;justify-content:space-between;margin-top:14px;font-size:13.5px}
+  .bar{height:7px;margin:5px 0;border-radius:4px;background:#f3e0d6;overflow:hidden}
+  .bar div{height:100%;width:0;background:#e07f74;border-radius:4px}
+  footer{margin-top:12px;font-size:12px;color:#75594d}
+  a{color:#8a3f36}
 </style>
 </head>
 <body>
-  <h1><img src="icons/icon48.png" alt="">Kitten Pomodoro</h1>
-  <div class="sub">Lướt mạng lâu quá là mèo tới ngồi lên màn hình 🐾</div>
-
-  <div class="grid2">
-    <label class="f">Mèo tới sau (phút)<input id="appearMin" type="number" min="1" max="240"></label>
-    <label class="f">Mèo ở lại (phút)<input id="stayMin" type="number" min="1" max="60"></label>
+  <div class="hero">
+    <img src="kitten/clips/pose_sit_front.webp" alt="">
+    <div><h1>Kitten Playbreak</h1><div id="next"></div></div>
   </div>
-  <label class="chk"><input id="hard" type="checkbox">Mèo khó đuổi (phải chơi với mèo 5 lần mới đuổi được)</label>
 
-  <h2>Trang mèo canh <button id="all" type="button">Bỏ chọn hết</button></h2>
+  <div class="step"><span id="lA" data-i="appear"></span><div class="num"><button type="button" data-step="appearMin" data-by="-5" data-l="less">−</button><input id="appearMin" type="number" min="1" max="240" aria-labelledby="lA"><button type="button" data-step="appearMin" data-by="5" data-l="more">+</button></div></div>
+  <div class="step"><span id="lS" data-i="stay"></span><div class="num"><button type="button" data-step="stayMin" data-by="-1" data-l="less">−</button><input id="stayMin" type="number" min="1" max="60" aria-labelledby="lS"><button type="button" data-step="stayMin" data-by="1" data-l="more">+</button></div></div>
+
+  <h2 data-i="sites"></h2>
   <div class="sites" id="sites"></div>
-  <label class="f" style="margin-top:6px">Trang khác (mỗi dòng một trang)<textarea id="custom" placeholder="vnexpress.net&#10;shopee.vn"></textarea></label>
+  <div class="note" id="lock" role="status"></div>
 
-  <h2>Âm thanh</h2>
-  <div class="row"><span>🔊</span><input id="volume" type="range" min="0" max="1" step="0.05"><label class="chk" style="margin:0"><input id="music" type="checkbox">Nhạc nền</label></div>
+  <button id="call" data-i="call"></button>
+  <div id="msg" role="status"></div>
 
-  <div class="card">
-    <div id="next"></div>
-    <div id="usage"></div>
-  </div>
-  <div class="card">
-    <div class="bl"><b>❤ Độ thân thiết <span id="lv">Lv 1</span></b><span id="xp">0 / 8 điểm</span></div>
+  <details>
+    <summary data-i="moreSet"></summary>
+    <label class="chk"><input id="hard" type="checkbox"><span><span data-i="hard"></span><br><span class="hint" data-i="shooHint"></span></span></label>
+    <label class="chk"><input id="music" type="checkbox"><span data-i="music"></span></label>
+    <label class="row"><span data-i="volume"></span><input id="volume" type="range" min="0" max="1" step="0.05"></label>
+    <label class="f"><span data-i="other"></span><textarea id="custom" spellcheck="false" placeholder="pinterest.com&#10;twitch.tv"></textarea></label>
+    <button id="add" type="button" data-i="addSites" hidden></button>
+    <div class="note" id="perm" role="status"></div>
+    <button id="all" type="button"></button>
+    <div class="bond"><b><span data-i="bond"></span> <span id="lv">Lv 1</span></b><span id="xp"></span></div>
     <div class="bar"><div id="xpBar"></div></div>
-    <div style="font-size:11.5px;color:#8a6e62">Xoa đầu +1 · cho ăn bánh +2 · mèo vồ trúng lông +3</div>
-  </div>
-
-  <button id="call">Gọi mèo ngay 🐱</button>
-  <div id="msg"></div>
-  <small>Tự lưu khi bạn thay đổi · Nhạc: Lukrembo – Bread (freetouse.com)</small>
+    <div class="hint" data-i="bondHow"></div>
+    <div class="hint" id="usage" style="margin-top:8px"></div>
+  </details>
+  <footer><span data-i="aiNote"></span>. <a href="credits.html" target="_blank" data-i="credits"></a> · <a href="privacy.html" target="_blank" data-i="privacy"></a></footer>
 <script src="popup.js"></script>
 </body>
 </html>

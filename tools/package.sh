@@ -8,6 +8,6 @@ set -e
 cd "$(dirname "$0")/.."
 mkdir -p dist; rm -f dist/kitten-pomodoro-extension.zip dist/kitten-pomodoro-web.zip
 node extension/sync.js
-(cd extension && /c/Windows/System32/tar.exe -a -c -f ../dist/kitten-pomodoro-extension.zip manifest.json content.js popup.html popup.js icons kitten)
+(cd extension && /c/Windows/System32/tar.exe -a -c -f ../dist/kitten-pomodoro-extension.zip manifest.json background.js content.js popup.html popup.js credits.html privacy.html _locales icons kitten)
 (cd kitten2 && /c/Windows/System32/tar.exe -a -c -f ../dist/kitten-pomodoro-web.zip index.html boot.js app.js engine.js sw.js manifest.webmanifest icon-192.png icon-512.png favicon.png assets clips sounds)
 echo "OK: dist/kitten-pomodoro-extension.zip + dist/kitten-pomodoro-web.zip"

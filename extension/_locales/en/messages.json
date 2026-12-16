@@ -1,0 +1,150 @@
+{
+  "extName": {
+    "message": "Kitten Playbreak – Pet a Cat, Stop Doomscrolling"
+  },
+  "extDesc": {
+    "message": "Scroll too long and a fluffy white cat takes over the page. Pet it, feed it and play with it until your break is over."
+  },
+  "appear": {
+    "message": "Cat arrives after (min)"
+  },
+  "stay": {
+    "message": "Cat stays for (min)"
+  },
+  "hard": {
+    "message": "Stubborn cat: play 5 times before it leaves early"
+  },
+  "locked": {
+    "message": "The stubborn cat is visiting. Sites and this option unlock when it leaves."
+  },
+  "sites": {
+    "message": "Where should the cat watch?"
+  },
+  "none": {
+    "message": "Untick all sites"
+  },
+  "all": {
+    "message": "Tick all sites"
+  },
+  "other": {
+    "message": "Add your own sites (one per line)"
+  },
+  "addSites": {
+    "message": "Save sites & allow"
+  },
+  "needPerm": {
+    "message": "Chrome still needs your permission for: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badSite": {
+    "message": "Not a valid site: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "volume": {
+    "message": "Volume"
+  },
+  "music": {
+    "message": "Music"
+  },
+  "bond": {
+    "message": "Friendship"
+  },
+  "pts": {
+    "message": "$P1$ / $P2$ pts",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "bondHow": {
+    "message": "Pet +1 · feed +2 · catch the feather +3"
+  },
+  "call": {
+    "message": "Call the cat now"
+  },
+  "saved": {
+    "message": "Saved ✓"
+  },
+  "sec": {
+    "message": "$P1$ s",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "min": {
+    "message": "$P1$ min",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "here": {
+    "message": "I'm visiting! $P1$ left 🐾",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "next": {
+    "message": "Scroll for $P1$ more and I'll come visit 🐾",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "today": {
+    "message": "Today: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "todayNone": {
+    "message": "No time on your chosen sites today."
+  },
+  "needPage": {
+    "message": "Open a normal web page (http/https) first, then call the cat."
+  },
+  "callFail": {
+    "message": "The cat can't visit this page. Reload it and try again."
+  },
+  "aiNote": {
+    "message": "Cat videos: AI-generated with MiniMax H3"
+  },
+  "credits": {
+    "message": "Credits & licenses"
+  },
+  "privacy": {
+    "message": "Privacy"
+  },
+  "moreSet": {
+    "message": "More settings"
+  },
+  "shooHint": {
+    "message": "To send the cat home early, click the timer at the top of the page."
+  },
+  "less": {
+    "message": "Less"
+  },
+  "more": {
+    "message": "More"
+  }
+}

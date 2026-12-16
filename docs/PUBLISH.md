@@ -6,15 +6,12 @@ Chạy `bash tools/package.sh` sau mỗi lần sửa code/sprite/âm thanh: đ�
 **Dùng thử (không cần store):** `chrome://extensions` → bật Developer mode → Load unpacked → chọn `extension/`.
 
 **Lên Chrome Web Store:**
-1. Tạo tài khoản developer tại chrome.google.com/webstore/devconsole (phí một lần ~5 USD).
+1. Tạo tài khoản developer tại https://chrome.google.com/webstore/devconsole (phí một lần 5 USD).
 2. New item → tải `dist/kitten-pomodoro-extension.zip`.
-3. Điền mô tả, ảnh chụp màn hình 1280x800 (mèo đang đi + mèo chặn màn hình), icon 128px (có sẵn), **chính sách quyền riêng tư** (extension này không thu thập dữ liệu, chỉ lưu cài đặt cục bộ).
-4. Giải thích quyền: `storage` (lưu cài đặt/giờ), `alarms` (hẹn giờ), `notifications` (báo hết giờ), content script chạy trên mọi trang http/https (để mèo hiện ở mọi tab). Quyền "mọi trang" làm duyệt lâu hơn, nên giải thích rõ.
-5. Gửi duyệt: thường vài ngày.
+3. Điền theo [STORE_LISTING.md](STORE_LISTING.md): mô tả, lý do xin quyền, chính sách quyền riêng tư và **các nước phải bỏ chọn**.
+4. Gửi duyệt: thường vài ngày, có thể tới vài tuần.
 
-**Bán được không?** Chrome Web Store **không còn bán extension trực tiếp** (Google đã tắt thanh toán trong store từ 2020). Cách làm được:
-- Miễn phí + bản Pro bán ngoài: dùng ExtensionPay hoặc Stripe/Gumroad/Lemon Squeezy cấp license key, extension kiểm tra key.
-- Miễn phí + nhận donate; hoặc dùng làm sản phẩm kéo người dùng sang app mobile trả phí.
+**Kiếm tiền:** Google không trả tiền theo lượt tải và store không còn thu tiền hộ. Dùng donate (Ko-fi qua PayPal, QR MoMo/ngân hàng; Buy Me a Coffee không rút được về Việt Nam), hoặc bản Pro bán bên ngoài.
 
 ## 2. App di động
 Mình làm bản **PWA** trong `app/` để thử ngay (dùng lại nguyên code mèo của extension).
@@ -33,8 +30,5 @@ Mình làm bản **PWA** trong `app/` để thử ngay (dùng lại nguyên code
 - Android: viết thêm module native Kotlin dùng quyền `SYSTEM_ALERT_WINDOW` để mèo nổi **trên mọi app**; Google Play phí một lần 25 USD.
 - iOS: phải có Mac hoặc dịch vụ build cloud (Codemagic, EAS); Apple Developer 99 USD/năm. iOS **không cho vẽ đè lên app khác**; chỉ làm được thông báo, Live Activity, widget, và chặn app qua Screen Time (cần xin quyền Apple). Apple dễ từ chối app chỉ là "website bọc lại", nên cần tính năng native (thông báo, widget).
 
-## 3. Trước khi bán: kiểm tra bản quyền tài nguyên
-- `sounds/tieng_meo_keu-www_tiengdong_com.mp3`: nguồn tiengdong.com, **chưa rõ giấy phép dùng thương mại**.
-- `sounds/dragon-studio-purring-cat-*.mp3`: kiểu Pixabay, cần kiểm tra điều khoản của đúng file đó.
-- Video mèo tạo từ Gemini/Veo: xem điều khoản sử dụng thương mại của gói Gemini bạn đang dùng.
-- Thay âm thanh bằng tiếng bé mèo của bạn tự thu là cách sạch nhất.
+## 3. Bản quyền tài nguyên
+Xem [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). Âm thanh đều là CC0. Giới hạn còn lại là video MiniMax H3: không phân phối ở Mỹ, EU, Anh, Hàn Quốc nếu chưa xin phép. Giới hạn này áp dụng cho **mọi bản**, gồm cả web, Windows và Android.

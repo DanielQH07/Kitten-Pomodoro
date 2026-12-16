@@ -1,4 +1,4 @@
-"""Cắt + chỉnh âm lượng đều các tiếng mèo/hiệu ứng từ sounds/ -> kitten2/sounds/*.mp3  (xem docs/sounds_sources.md)
+"""Cắt + chỉnh âm lượng đều các tiếng mèo/hiệu ứng từ sounds/ -> kitten2/sounds/*.mp3  (nguồn + giấy phép: THIRD_PARTY_NOTICES.md)
 Dùng: python tools/build_sounds.py
 Mỗi tiếng: cắt đoạn [giây đầu, giây cuối] -> (lọc nếu cần) -> đưa về mức RMS mục tiêu (dBFS, tính trên phần có tiếng) -> fade -> mp3.
 """
@@ -6,7 +6,7 @@ import os, subprocess, tempfile
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-S = os.path.join(ROOT, 'sounds'); EXT = os.path.join(ROOT, 'extension', 'sounds'); OUT = os.path.join(ROOT, 'kitten2', 'sounds')
+S = os.path.join(ROOT, 'sounds'); OUT = os.path.join(ROOT, 'kitten2', 'sounds')
 os.makedirs(OUT, exist_ok=True)
 SR = 44100
 
@@ -51,13 +51,16 @@ def seamless(x, xf):
     return np.concatenate([mix, x[n:-n]])
 
 
-# --- meo (giữ 4 tiếng cũ từ tiengdong, thêm 1 tiếng CC0 từ BigSoundBank) ---
-for i in range(1, 5):
-    save(f'meow{i}', load(os.path.join(EXT, f'meow{i}.mp3')), -17, 0.01, 0.12)
+# --- meo (tất cả CC0: KVV Audio, nathan-osman, Yoyodaman234, BigSoundBank) ---
+kvv = os.path.join(S, '728095__kvv_audio__domestic-cat-meows-01.mp3')
+save('meow1', load(kvv, 0.0, 0.75), -17, 0.01, 0.12)
+save('meow2', load(kvv, 3.42, 4.22), -17, 0.02, 0.12)
+save('meow3', load(os.path.join(S, '686775__nathan-osman__meow-1.mp3'), 0.06, 0.96), -17, 0.02, 0.1)
+save('meow4', load(os.path.join(S, '156643__yoyodaman234__catmeow1.mp3'), 0.04, 0.84), -17, 0.02, 0.06)
 save('meow5', load(os.path.join(S, 'ANMLCat_Meow cat 3 (ID 1891)_BigSoundBank.com.wav')), -17, 0.01, 0.2)
-# --- gừ gừ: vòng lặp liền mạch 14 s lấy ở giữa file dài, và đoạn ngắn từ file Dragon Studio ---
+# --- gừ gừ: vòng lặp liền mạch 14 s lấy ở giữa file dài; 'scratch' (chạm thân mèo) là một tiếng gừ ngắn ở đoạn khác của cùng file ---
 save('purr', seamless(load(os.path.join(S, 'ANMLCat_Cat purring 3 (ID 1010)_BigSoundBank.com.wav'), 30, 44.5), 1.5), -27, loop=True)
-save('scratch', load(os.path.join(EXT, 'scratch.mp3')), -19, 0.01, 0.1)
+save('scratch', load(os.path.join(S, 'ANMLCat_Cat purring 3 (ID 1010)_BigSoundBank.com.wav'), 60, 62.6), -19, 0.05, 0.4)
 # --- khè (bị nhấc quá lâu) ---
 save('hiss', load(os.path.join(S, '146960__zabuhailo__cathisses.wav'), 0.85, 2.1), -19, 0.03, 0.15)
 # --- tiếng chiêu dụ: chirp / trill (mèo mẹ gọi con), dùng khi chơi laser/cần câu ---
@@ -74,5 +77,5 @@ save('swish2', load(sw, 2.05, 2.5, 'highpass=f=250'), -25, 0.02, 0.15)
 rs = os.path.join(S, '181774__keweldog__rustling-paper.wav')
 save('rustle1', load(rs, 2.55, 3.6, 'lowpass=f=7000'), -27, 0.03, 0.2)
 save('rustle2', load(rs, 0.95, 1.5, 'lowpass=f=7000'), -27, 0.03, 0.2)
-# --- nhạc nền nhẹ (Lukrembo - Bread, freetouse.com: cần ghi nguồn) ---
-save('music', load(os.path.join(S, 'Lukrembo - Bread (freetouse.com).mp3'), 0, 120), -21, 1.5, 3.0)
+# --- nhạc nền: omfgdude - Chill lofi inspired, bản loop liền mạch của qubodup (OpenGameArt, CC0) ---
+save('music', load(os.path.join(S, 'omfgdude_chill-lofi-inspired_loop-by-qubodup.ogg')), -21, loop=True)

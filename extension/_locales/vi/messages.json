@@ -1,0 +1,150 @@
+{
+  "extName": {
+    "message": "Kitten Playbreak – Mèo canh lướt web"
+  },
+  "extDesc": {
+    "message": "Lướt mạng lâu quá là mèo trắng tới ngồi lên màn hình. Xoa đầu, câu lông, cho ăn bánh tới hết giờ nghỉ."
+  },
+  "appear": {
+    "message": "Mèo tới sau (phút)"
+  },
+  "stay": {
+    "message": "Mèo ở lại (phút)"
+  },
+  "hard": {
+    "message": "Mèo khó đuổi: chơi đủ 5 lần mới chịu về sớm"
+  },
+  "locked": {
+    "message": "Mèo khó đuổi đang ghé chơi. Mèo đi rồi mới đổi được trang và tùy chọn này."
+  },
+  "sites": {
+    "message": "Mèo canh trang nào?"
+  },
+  "none": {
+    "message": "Bỏ chọn mọi trang"
+  },
+  "all": {
+    "message": "Chọn mọi trang"
+  },
+  "other": {
+    "message": "Thêm trang khác (mỗi dòng một trang)"
+  },
+  "addSites": {
+    "message": "Lưu trang và cho phép"
+  },
+  "needPerm": {
+    "message": "Chrome cần bạn cho phép ở: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "badSite": {
+    "message": "Trang không hợp lệ: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "volume": {
+    "message": "Âm lượng"
+  },
+  "music": {
+    "message": "Nhạc nền"
+  },
+  "bond": {
+    "message": "Độ thân thiết"
+  },
+  "pts": {
+    "message": "$P1$ / $P2$ điểm",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      },
+      "p2": {
+        "content": "$2"
+      }
+    }
+  },
+  "bondHow": {
+    "message": "Xoa đầu +1 · cho ăn bánh +2 · mèo vồ trúng lông +3"
+  },
+  "call": {
+    "message": "Gọi mèo ngay"
+  },
+  "saved": {
+    "message": "Đã lưu ✓"
+  },
+  "sec": {
+    "message": "$P1$ giây",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "min": {
+    "message": "$P1$ phút",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "here": {
+    "message": "Mình đang ghé chơi! Còn $P1$ 🐾",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "next": {
+    "message": "Lướt thêm $P1$ nữa là mình ghé chơi 🐾",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "today": {
+    "message": "Hôm nay: $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "todayNone": {
+    "message": "Hôm nay chưa lướt trang nào trong danh sách."
+  },
+  "needPage": {
+    "message": "Mở một trang web bình thường (http/https) rồi gọi mèo nhé."
+  },
+  "callFail": {
+    "message": "Không gọi được mèo ở trang này. Tải lại trang rồi thử lại."
+  },
+  "aiNote": {
+    "message": "Video mèo: AI tạo bằng MiniMax H3"
+  },
+  "credits": {
+    "message": "Nguồn & giấy phép"
+  },
+  "privacy": {
+    "message": "Quyền riêng tư"
+  },
+  "moreSet": {
+    "message": "Cài đặt thêm"
+  },
+  "shooHint": {
+    "message": "Muốn mèo về sớm, bấm vào đồng hồ ở trên cùng trang."
+  },
+  "less": {
+    "message": "Giảm"
+  },
+  "more": {
+    "message": "Tăng"
+  }
+}

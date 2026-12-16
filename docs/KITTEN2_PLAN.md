@@ -40,4 +40,4 @@ Bóng dưới chân, thở nhẹ khi đứng yên, quay đầu kèm nhảy nhẹ
 2. Khử viền sáng quanh lông khi mèo to trên nền tối.
 3. Đưa engine v2 vào extension Chrome, app Electron và PWA.
 4. App Android thật (APK): bọc bằng Capacitor (cần Android Studio/SDK) hoặc TWA; trước mắt thử qua trình duyệt điện thoại.
-5. Thay tiếng meo từ tiengdong.com bằng tiếng CC0, kiểm tra giấy phép nhạc trước khi bán.
+5. ~~Thay tiếng meo từ tiengdong.com bằng tiếng CC0, kiểm tra giấy phép nhạc.~~ Xong, xem THIRD_PARTY_NOTICES.md.
