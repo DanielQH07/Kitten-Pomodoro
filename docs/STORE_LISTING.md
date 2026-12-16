@@ -17,6 +17,8 @@
 - **Support URL:** https://github.com/DanielQH07/Kitten-Pomodoro/issues
 - **Ảnh (có sẵn trên máy trong `docs/store/`, không đưa lên git):** ảnh chụp 1280×800 `en-1` tới `en-5` và `vi-1` tới `vi-5`, ảnh nhỏ `en-promo-440x280.png` / `vi-promo-440x280.png`. Icon 128×128 lấy ở `extension/icons/icon128.png`. Tải bộ `en-` cho tiếng Anh, bộ `vi-` cho tiếng Việt.
 
+> Không liệt kê tên các mạng xã hội trong mô tả: Store từng từ chối vì "nhồi từ khóa" (Yellow Argon).
+
 ## Description (English)
 ```
 Scrolling for too long? A fluffy white cat walks onto the page and stays until your break is over.
@@ -32,8 +34,7 @@ PLAY DURING YOUR BREAK
 
 YOU SET THE RULES
 • Choose when the cat arrives and how long it stays
-• Works on Facebook, YouTube, YouTube Shorts, TikTok, Instagram, X, Reddit and Threads
-• Add any other site you like
+• Comes ready for popular social media sites, and you can add any other site
 • Need the page back? Click the timer at the top to shoo the cat
 • Stubborn cat mode: play with the cat 5 times before it leaves early
 • Videos pause while the cat is visiting
@@ -61,8 +62,7 @@ CHƠI TRONG GIỜ NGHỈ
 
 BẠN ĐẶT LUẬT
 • Chọn khi nào mèo tới và ở lại bao lâu
-• Có sẵn Facebook, YouTube, YouTube Shorts, TikTok, Instagram, X, Reddit, Threads
-• Thêm trang khác tùy ý
+• Có sẵn các mạng xã hội phổ biến, thêm trang khác tùy ý
 • Cần dùng trang gấp? Bấm đồng hồ ở trên cùng để đuổi mèo
 • Chế độ mèo khó đuổi: chơi với mèo 5 lần mèo mới chịu về sớm
 • Video tự dừng khi mèo ghé chơi
