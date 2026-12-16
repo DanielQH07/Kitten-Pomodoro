@@ -2,7 +2,7 @@
 // Không chép service worker và icon PWA (extension không dùng).
 const fs = require('fs'), path = require('path');
 const src = path.join(__dirname, '..', 'kitten2'), dst = path.join(__dirname, 'kitten');
-for (const need of ['clips/manifest.json', 'sounds/music.mp3']) if (!fs.existsSync(path.join(src, need))) { console.error('Thiếu kitten2/' + need + ' — chạy tools/build_clips.py và tools/build_sounds.py trước'); process.exit(1); }
+for (const need of ['clips/clips.json', 'sounds/music.mp3']) if (!fs.existsSync(path.join(src, need))) { console.error('Thiếu kitten2/' + need + ' — chạy tools/build_clips.py và tools/build_sounds.py trước'); process.exit(1); }
 fs.rmSync(dst, { recursive: true, force: true });
 fs.mkdirSync(dst);
 for (const f of ['index.html', 'boot.js', 'app.js', 'engine.js', 'favicon.png']) fs.copyFileSync(path.join(src, f), path.join(dst, f));

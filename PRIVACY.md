@@ -4,7 +4,7 @@
 
 Effective date: December 16, 2026
 
-Kitten Playbreak does not collect, send, sell or share any of your data. It has no account, no ads, no analytics and no server.
+Kitten Playbreak keeps a small amount of data on your device only, including the time spent on the sites you chose. Nothing is sent to the developer or anyone else, sold or shared. The extension has no account, no ads, no analytics and no server.
 
 ## What is stored on your device
 
@@ -41,7 +41,7 @@ Changes will be posted on this page with a new date. Questions: https://github.c
 
 Ngày hiệu lực: 16/12/2026
 
-Kitten Playbreak không thu thập, gửi đi, bán hay chia sẻ dữ liệu nào của bạn. Extension không có tài khoản, quảng cáo, công cụ phân tích hay máy chủ.
+Kitten Playbreak chỉ lưu một ít dữ liệu trên máy bạn, trong đó có thời gian ở các trang bạn đã chọn. Không có gì được gửi cho người làm extension hay bất kỳ ai, không bán và không chia sẻ. Extension không có tài khoản, quảng cáo, công cụ phân tích hay máy chủ.
 
 ## Dữ liệu lưu trên máy bạn
 

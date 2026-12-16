@@ -15,7 +15,7 @@
 - **Language:** English (mặc định), thêm Vietnamese
 - **Privacy policy URL:** https://github.com/DanielQH07/Kitten-Pomodoro/blob/main/PRIVACY.md
 - **Support URL:** https://github.com/DanielQH07/Kitten-Pomodoro/issues
-- **Ảnh (có sẵn trong `docs/store/`):** ảnh chụp 1280×800 `en-1` tới `en-5` và `vi-1` tới `vi-5`, ảnh nhỏ `en-promo-440x280.png` / `vi-promo-440x280.png`. Icon 128×128 lấy ở `extension/icons/icon128.png`. Tải bộ `en-` cho tiếng Anh, bộ `vi-` cho tiếng Việt.
+- **Ảnh (có sẵn trên máy trong `docs/store/`, không đưa lên git):** ảnh chụp 1280×800 `en-1` tới `en-5` và `vi-1` tới `vi-5`, ảnh nhỏ `en-promo-440x280.png` / `vi-promo-440x280.png`. Icon 128×128 lấy ở `extension/icons/icon128.png`. Tải bộ `en-` cho tiếng Anh, bộ `vi-` cho tiếng Việt.
 
 ## Description (English)
 ```

@@ -14,15 +14,19 @@ node_modules/
 
 .claude/
 
-# Kết quả tạo video (nặng)
-video_gen/output/
-video_gen/__pycache__/
-video_gen/refs/_orig/
+# Tư liệu nội bộ, chỉ giữ trên máy
+video_gen/
+references/
+docs/gemini_prompts.md
+docs/store/
+tools/build_clips.py
+tools/analyze_clips.py
+tools/build_sprites.sh
 
 # Thư mục tạm của dự án khác (notebook CCTV), không đưa lên git
 tmp/
 
-# Bản xem thử v2: clip WebM đã tách nền và âm thanh đã xử lý (sinh bằng tools/build_clips.py, tools/build_sounds.py)
+# Bản xem thử v2: clip WebM đã tách nền và âm thanh đã xử lý
 kitten2/clips/
 kitten2/sounds/
 desktop/www/

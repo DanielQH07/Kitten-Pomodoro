@@ -99,7 +99,7 @@
   let layerZ = 1, curLayer = null;
   const mkLayer = (el) => { el.className = 'layer'; el.style.opacity = 0; catEl.appendChild(el); return el; };
   async function loadAll() {
-    const man = await (await fetch('clips/manifest.json')).json();
+    const man = await (await fetch('clips/clips.json')).json();
     const pending = [];
     for (const [id, m] of Object.entries(man)) {
       const v = mkLayer(document.createElement('video'));

@@ -3,8 +3,7 @@
 Bản xem thử: `node tools/serve.js` rồi mở http://localhost:8765/kitten2/  (thêm `?break` để vào thẳng giờ nghỉ, `#debug` để xem trạng thái mèo, phím 1/2/3 đổi công cụ).
 
 ## Dữ liệu
-- Toàn bộ 28 video H3 trong zip (22 clip + 6 bản seed thứ 2 của run, crouch_wiggle, pounce, held_dangle, land, pet) đã tách nền sang WebM VP9 trong suốt, cắt đoạn đứng yên đầu/cuối (`tools/build_clips.py`, chạy lại chỉ encode clip mới). Engine chọn ngẫu nhiên giữa các bản để mèo đỡ lặp.
-- Clip cũ còn dùng: đi bộ (`walk`) và cào khi bị chạm đuôi (`scratch`), vì chưa có bản H3.
+- Clip WebM VP9 trong suốt; engine chọn ngẫu nhiên giữa các bản để mèo đỡ lặp.
 - Âm thanh cắt và đưa về mức đều nhau (`tools/build_sounds.py`).
 
 ## Tư thế và chuyển cảnh
@@ -36,7 +35,7 @@ Tham khảo các app thú cưng ảo / desktop pet: điểm hút người chơi 
 Bóng dưới chân, thở nhẹ khi đứng yên, quay đầu kèm nhảy nhẹ, bụi khi chạy và tiếp đất, rung màn hình khi mèo to tiếp đất, tim bay, lấp lánh khi bắt được, chữ Z khi ngủ, vệt laser, cần câu cán cầm chĩa lên – dây và lông đung đưa như con lắc, âm sột soạt theo tốc độ tay.
 
 ## Việc tiếp theo
-1. Tạo thêm clip H3: `walk` (đi bộ, thay clip cũ), `run_loop` (phi liên tục để chạy xa mượt hơn), `turn` (quay đầu thật ~1 giây), `sleep` (ngủ lặp), `scratch` bản H3, `eat` (cúi ăn).
+1. Thêm clip mới.
 2. Khử viền sáng quanh lông khi mèo to trên nền tối.
 3. Đưa engine v2 vào extension Chrome, app Electron và PWA.
 4. App Android thật (APK): bọc bằng Capacitor (cần Android Studio/SDK) hoặc TWA; trước mắt thử qua trình duyệt điện thoại.

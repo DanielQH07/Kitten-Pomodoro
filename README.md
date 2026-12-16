@@ -111,7 +111,7 @@ Mở http://localhost:8765/kitten2/ (thêm `?break` để vào thẳng giờ ngh
 
 ## Tài nguyên không nằm trong repo
 `Video/`, `sounds/`, `images/`, `kitten2/clips/`, `kitten2/sounds/`, `dist/`, và các file `.exe`/`.zip`/`.apk` bị gitignore (nặng hoặc chưa rõ bản quyền). Muốn build lại cần có sẵn trên máy:
-- `kitten2/clips/`: 36 clip WebM mèo đã tách nền, sinh bằng `python tools/build_clips.py <thư mục video> kitten2/clips` (cần Python + `pip install numpy pillow` + ffmpeg).
+- `kitten2/clips/`: 36 clip WebM mèo đã tách nền và `clips.json` (không công khai).
 - `kitten2/sounds/`: âm thanh đã xử lý, sinh bằng `python tools/build_sounds.py` từ thư mục `sounds/`.
 
 ## Tự build các bản
@@ -126,7 +126,6 @@ Cần Node.js; Android cần thêm JDK 17 và Android SDK (platform 34).
 | Icon từ logo | `python tools/make_icons.py` rồi `python android-app/icons.py` | |
 
 Mã nguồn chính: `kitten2/engine.js` (mèo, đồ chơi, âm thanh), `kitten2/index.html` + `app.js` (giao diện, trạng thái), `extension/` (content script + popup), `desktop/main.js` (cửa sổ cài đặt + cửa sổ mèo trong suốt), `android-app/` (vỏ Capacitor).
-
 
 ## Ghi nguồn
 Nhạc và âm thanh: CC0. Lông vũ: Twemoji (CC BY 4.0). Video mèo: AI tạo bằng **MiniMax H3**, giấy phép không cho phân phối ở Mỹ, EU, Anh, Hàn Quốc nếu chưa xin phép. Chi tiết: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Quyền riêng tư của extension: [PRIVACY.md](PRIVACY.md).

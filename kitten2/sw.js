@@ -1,12 +1,12 @@
 // Service worker: cache toàn bộ (kể cả clip) để chạy offline; hỗ trợ Range cho <video>.
-const V = 'kitten2-v9';
+const V = 'kitten2-v10';
 const SOUNDS = ['meow1', 'meow2', 'meow3', 'meow4', 'meow5', 'purr', 'scratch', 'hiss', 'chirp1', 'chirp2', 'trill1', 'trill2', 'thump', 'swish1', 'swish2', 'rustle1', 'rustle2', 'music'];
-const CORE = ['./', 'index.html', 'boot.js', 'app.js', 'engine.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.png', 'assets/feather.svg', 'clips/manifest.json'];
+const CORE = ['./', 'index.html', 'boot.js', 'app.js', 'engine.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.png', 'assets/feather.svg', 'clips/clips.json'];
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(V); await c.addAll(CORE);
     try {                                    // tải sẵn clip + âm thanh nền, lỗi lẻ tẻ không làm hỏng cài đặt
-      const man = await (await fetch('clips/manifest.json')).json();
+      const man = await (await fetch('clips/clips.json')).json();
       const urls = [...Object.keys(man).map((id) => `clips/${id}.webm`),
         ...['belly_up', 'held', 'lie_side', 'sit_front', 'stand_right'].map((n) => `clips/pose_${n}.webp`),
         ...SOUNDS.map((n) => `sounds/${n}.mp3`)];
