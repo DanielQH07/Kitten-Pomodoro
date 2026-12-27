@@ -97,7 +97,7 @@ Lướt Facebook, YouTube, TikTok… đủ số phút thì mèo tới ngồi lê
 
 Khi mèo tới: đồng hồ nhỏ ở trên cùng hiện thời gian còn lại; bấm vào đồng hồ mới hiện nút **Đuổi mèo**; nút 🐾 bên phải mở Bàn tay / Cần câu / Thả bánh.
 
-Build lại: `node extension/sync.js` (chép engine + clip vào `extension/kitten/`) rồi *Load unpacked* thư mục `extension/`, hoặc `bash tools/package.sh` để ra file zip.
+Build lại: `node extension/sync.js` (chép engine + clip vào `extension/kitten/`) rồi *Load unpacked* thư mục `extension/`, hoặc `bash tools/package.sh` để ra file zip. Extension dùng bộ clip nhẹ 1008×576 do `tools/build_ext_clips.sh` nén (cần `ffmpeg`, `package.sh` tự gọi); thiếu bộ này thì `sync.js` dùng clip gốc và báo.
 
 ---
 

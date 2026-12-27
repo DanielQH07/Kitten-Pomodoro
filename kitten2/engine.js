@@ -47,7 +47,7 @@
     renderBond();
     if (level() > before) { fireworks(); toast(tr(`Mèo thân với bạn hơn rồi! Lv ${level()}`, `The cat likes you more! Lv ${level()}`), 2600, 'heart'); const [x, y] = headScreen(); hearts(x, y, 7); meow(true); }
   }
-  const fireworks = () => window.KFireworks && KFireworks.launch({ big: level() === UNLOCK_LV });
+  const fireworks = () => window.KFireworks && KFireworks.launch();
   function levelUp() {      // extension: background đã nâng cấp, khung này chỉ ăn mừng
     fireworks();
     toast(level() === UNLOCK_LV ? tr('Kiki tới chơi rồi! Chọn Kiki trong cửa sổ extension', 'Kiki unlocked! Pick Kiki in the extension popup') : tr(`Mèo thân với bạn hơn rồi! Lv ${level()}`, `The cat likes you more! Lv ${level()}`), 5000, 'star');

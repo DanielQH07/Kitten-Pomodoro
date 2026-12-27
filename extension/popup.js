@@ -43,7 +43,7 @@ function bond() {
   let old = 0; try { old = JSON.parse(localStorage.getItem('kitten2-bond') || '{}').xp || 0; localStorage.removeItem('kitten2-bond'); } catch (_) {}
   const b = KF.bond(cfg.bond, old), v = KF.view(b);
   if (old || (cfg.bond && cfg.bond.v !== 3)) { cfg.bond = b; ST.set({ bond: b }); }      // bản 2.x tính bằng xp: giữ nguyên cấp đã đạt
-  if (b.lv !== lv || !known) KFireworks.claim(b.lv, known ? lv : b.lv, () => KFireworks.launch({ big: b.lv === UNLOCK_LV, z: 50 }), !/focus|paused/.test((cfg.focus || {}).phase)); known = true;
+  if (b.lv !== lv || !known) KFireworks.claim(b.lv, known ? lv : b.lv, () => KFireworks.launch(50), !/focus|paused/.test((cfg.focus || {}).phase)); known = true;
   lv = b.lv; face();
   $('#lv').textContent = 'Lv ' + lv; $('#xp').textContent = v.max ? span(b.sec) : t('pts', (v.net < 0 ? '−' : '') + span(v.net), span(v.next));
   $('#xpBar').style.width = v.pink + '%'; $('#xpFade').style.width = v.fade + '%';
