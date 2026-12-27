@@ -4,6 +4,8 @@
   const FW = 1344, FH = 768, AX = 580, FEET = 716;           // khung clip; điểm neo (giữa thân, chân) trong khung
   const CAT_LEN = 940, CAT_H = 536;                          // thân mèo đứng (px trong khung)
   const MODE = document.documentElement.dataset.mode || 'web', FREE_AUDIO = MODE === 'overlay' || MODE === 'ext' || !!window.Capacitor;      // cửa sổ trong suốt / app Android: tự phát được tiếng
+  const GUARD = document.documentElement.dataset.guard || '';      // extension, phiên tập trung: 'warn' | 'hunt' (guard.js điều khiển mèo) | 'nap' (nap.js: nằm ở góc cho vuốt)
+  const NAP = GUARD === 'nap'
   const SMALL = Math.min(innerWidth, innerHeight) < 600;
   const BOT = () => 0, HV = () => innerHeight - (window.kittenAndroid ? 10 : 0);      // lớp phủ Android: chừa mép để không cắt chân mèo
   const ROAM = (SMALL ? 0.22 : 0.3) * 1.15, SPEED = 95;      // to hơn bản trước 15%
@@ -25,28 +27,40 @@
   const pctx = probe.getContext('2d', { willReadFrequently: true });
 
   const S = window.KS;
+  const fur = KTouch.Fur(catEl, FW, FH, AX, FEET, !window.kittenAndroid), hand = KTouch.Hand(document.body);
   let state = S.get(), blocking = false, tool = 'hand';
   const ptr = { x: innerWidth / 2, y: innerHeight / 2, t: -1e9, vx: 0, vy: 0, inside: false, down: false, jab: 0, touch: false };
 
   // ---------- Thống kê / độ thân thiết ----------
   const BKEY = 'kitten2-bond';
   let bond; try { bond = { xp: 0, pets: 0, catches: 0, treats: 0, ...JSON.parse(localStorage.getItem(BKEY) || '{}') }; } catch (e) { bond = { xp: 0, pets: 0, catches: 0, treats: 0 }; }
+  const EXT = MODE === 'ext';      // extension tính cấp theo giờ tập trung (extension/focus.js), chơi với mèo chỉ bù khúc mờ
+  if (EXT) Object.assign(bond, { v: 3, sec: 0, debt: 0, lv: 1 }, window.KS_bondInit);
   let session = { pets: 0, catches: 0, treats: 0, belly: 0 };
-  const level = () => Math.floor(Math.sqrt(bond.xp / 8)) + 1;          // Lv2 = 8xp, Lv3 = 32xp, Lv4 = 72xp...
+  const level = () => EXT ? bond.lv : Math.floor(Math.sqrt(bond.xp / 8)) + 1;          // Lv2 = 8xp, Lv3 = 32xp, Lv4 = 72xp...
   const lvXp = (l) => 8 * (l - 1) * (l - 1);
+  const UNLOCK_LV = 5;      // đạt cấp này (128 điểm) thì mở khóa Kiki (mèo vằn); popup extension dùng cùng công thức
   function gain(xp) {
+    if (EXT) { KS_repair({ 1: 2, 2: 5, 3: 10 }[xp] || 2); return; }
     const before = level(); bond.xp += xp;
     try { localStorage.setItem(BKEY, JSON.stringify(bond)); } catch (e) {}
     renderBond();
-    if (level() > before) { toast(tr(`Mèo thân với bạn hơn rồi! ❤ Lv ${level()}`, `The cat likes you more! ❤ Lv ${level()}`)); const [x, y] = headScreen(); hearts(x, y, 7); meow(true); }
+    if (level() > before) { fireworks(); toast(tr(`Mèo thân với bạn hơn rồi! Lv ${level()}`, `The cat likes you more! Lv ${level()}`), 2600, 'heart'); const [x, y] = headScreen(); hearts(x, y, 7); meow(true); }
+  }
+  const fireworks = () => window.KFireworks && KFireworks.launch({ big: level() === UNLOCK_LV });
+  function levelUp() {      // extension: background đã nâng cấp, khung này chỉ ăn mừng
+    fireworks();
+    toast(level() === UNLOCK_LV ? tr('Kiki tới chơi rồi! Chọn Kiki trong cửa sổ extension', 'Kiki unlocked! Pick Kiki in the extension popup') : tr(`Mèo thân với bạn hơn rồi! Lv ${level()}`, `The cat likes you more! Lv ${level()}`), 5000, 'star');
+    const [x, y] = headScreen(); hearts(x, y, 9); meow(true);
   }
   function renderBond() {
+    if (EXT) return;
     const l = level(), a = lvXp(l), b = lvXp(l + 1);
     if (window.KS_bond) window.KS_bond();
     $('#bondLv').textContent = 'Lv ' + l; $('#bondBar').style.width = Math.round(100 * (bond.xp - a) / (b - a)) + '%';
   }
   let toastTimer = 0;
-  function toast(msg, ms = 2600) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms); }
+  function toast(msg, ms = 2600, ic = 'paw') { const t = $('#toast'); t.innerHTML = `<img src="assets/ic-${ic}.webp" alt="">`; t.append(msg); t.classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms); }
 
   // ---------- Âm thanh ----------
   const A = { ac: null, master: null, buf: {}, purr: null, music: null, last: {}, purrGain: 1 };
@@ -87,33 +101,40 @@
     }
   }
   const purr = (on) => { A.wantPurr = on; loopSound('purr', 'purr', on, 1.0, on ? 1.2 : 1.0); };
-  function purrLouder() {      // xoa liên tục: gừ to dần
-    A.purrGain = Math.min(1.8, A.purrGain + 0.15); A.purrBoostUntil = now_() + 6000;
+  function purrLouder(ms = 6000) {      // xoa liên tục: gừ to dần
+    audio(); A.purrGain = Math.min(1.8, A.purrGain + 0.15); A.purrBoostUntil = Math.max(A.purrBoostUntil || 0, now_() + ms);
     if (A.purr && A.ac) A.purr.g.gain.setTargetAtTime(A.purrGain, A.ac.currentTime, 0.3);
     updatePurr();
   }
-  const musicOn = (on) => loopSound('music', 'music', on, 0.9, 3);
+  const musicOn = (on) => loopSound('music', 'music', on && !GUARD, 0.9, 3);      // nhạc chỉ có trong giờ chơi, không bao giờ lúc bạn đang làm việc
 
   // ---------- Tải clip ----------
   const clips = {}, posesImg = {}, variants = {};
+  // Mèo thêm (?cat=tabby) nằm ở clips/<tên>/, cùng cỡ và điểm neo với mèo mặc định ở clips/
+  const CAT = level() >= UNLOCK_LV ? (new URLSearchParams(location.search).get('cat') || '').replace(/[^a-z]/g, '') : '';      // chưa mở khóa thì luôn là mèo trắng
+  let DIR = CAT ? `clips/${CAT}/` : 'clips/';
   let layerZ = 1, curLayer = null;
   const mkLayer = (el) => { el.className = 'layer'; el.style.opacity = 0; catEl.appendChild(el); return el; };
   async function loadAll() {
-    const man = await (await fetch('clips/clips.json')).json();
+    let res = await fetch(DIR + 'clips.json').catch(() => null);
+    if (CAT && !(res && res.ok)) { DIR = 'clips/'; res = await fetch(DIR + 'clips.json'); }      // bản này không kèm mèo đó
+    const man = await res.json();
     const pending = [];
+    const need = NAP ? /^(sleep|one_eye|held_dangle|land|lie_down)$/ : /^(walk|run|eat|eat_b|stand_to_sit|sit_to_stand|groom|sleep|startle|judge|cough_up|one_eye)$/, only = /^(startle|judge|cough_up|one_eye)$/;      // chế độ canh chỉ tải clip của nó, chế độ chơi không tải clip canh
     for (const [id, m] of Object.entries(man)) {
+      if (GUARD ? !need.test(id) : only.test(id)) continue;
       const v = mkLayer(document.createElement('video'));
-      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; pending.push([v, `clips/${id}.webm`, id]);
+      v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'auto'; pending.push([v, `${DIR}${id}.webm`, id]);
       if (m.zoom && m.zoom !== 1) { v.style.transformOrigin = `${AX}px ${FEET}px`; v.style.transform = `scale(${m.zoom})`; }
       clips[id] = { id, meta: m, el: v, dur: m.dur, zoom: m.zoom || 1, from: POSE_OF[m.start] || 'stand', to: POSE_OF[m.end] || 'stand' };
       const base = m.variant_of || id; (variants[base] = variants[base] || []).push(id);
     }
     for (const [name, file] of Object.entries(POSE_IMG)) {
-      const i = mkLayer(new Image()); i.src = `clips/pose_${file}.webp`; i.classList.add('pose'); posesImg[name] = i;
+      const i = mkLayer(new Image()); i.src = `${DIR}pose_${file}.webp`; i.classList.add('pose'); posesImg[name] = i;
     }
     // Tải từng clip một, clip hay dùng trước: mở 36 video cùng lúc trên trang nặng (YouTube) làm nghẽn bộ giải mã,
     // mèo vô hình và giật. Có ảnh đứng + clip đi bộ là mèo vào được ngay, phần còn lại tải nền.
-    const FIRST = ['walk', 'stand_to_sit', 'pet', 'groom', 'eat', 'held_dangle', 'sit_to_stand', 'run'];
+    const FIRST = NAP ? ['sleep'] : GUARD ? ['walk', ...(GUARD === 'warn' ? ['one_eye'] : []), 'startle', 'run', 'eat', 'stand_to_sit', 'judge'] : ['walk', 'stand_to_sit', 'pet', 'groom', 'eat', 'held_dangle', 'sit_to_stand', 'run'];
     const rank = (id) => { const i = FIRST.indexOf(id); return i < 0 ? FIRST.length : i; };
     pending.sort((x, y) => rank(x[2]) - rank(y[2]));
     let done = 0;
@@ -127,11 +148,11 @@
     };
     const rest = pending.slice(1);
     await Promise.all([posesImg.stand.decode().catch(() => {}), Promise.race([load(pending[0]), new Promise((ok) => setTimeout(ok, 1500))])]);
-    (async () => { for (const it of rest) await load(it); })();
+    (async () => { if (NAP) await new Promise((ok) => addEventListener('pointermove', ok, { once: true })); for (const it of rest) await load(it); })();      // mèo ngủ góc: chuột chạm tới mèo mới tải thêm, đỡ tốn máy ở mọi tab
   }
   const isReady = (el) => el.tagName !== 'VIDEO' || el.readyState >= 2;
   const ready = (el, ms) => new Promise((ok) => { if (isReady(el)) return ok(); const t = setTimeout(ok, ms), f = () => { clearTimeout(t); ok(); }; el.addEventListener('loadeddata', f, { once: true }); el.addEventListener('error', f, { once: true }); });
-  const ensure = (c) => { if (!c.el.src) c.el.src = `clips/${c.id}.webm`; };      // cần ngay mà chưa tới lượt tải
+  const ensure = (c) => { if (!c.el.src) c.el.src = `${DIR}${c.id}.webm`; };      // cần ngay mà chưa tới lượt tải
   // hiện video nếu đã có hình; chưa có thì tạm hiện ảnh tư thế để mèo không bao giờ vô hình
   function showVideo(el, pose) {
     if (isReady(el)) return show(el);
@@ -160,6 +181,7 @@
   const wantLevel = (tg) => (tg.kind === 'treat' ? 0 : levelFor(tg.y + catH() * 0.75));
   const anchor = (e, u, vw, vh) => (e === 0 ? [u, floorY(vh)] : e === 1 ? [vw, vh - u] : [0, u]);
   const upDir = () => (cat.edge === 1 ? 1 : -1);
+  const MOUTH = () => (/tabby/.test(DIR) ? 402 : 450) / CAT_LEN;      // lúc cúi ăn, miệng cách chân bao xa (đo trên clip eat của từng con)
   const catW = () => CAT_LEN * cat.scale, catH = () => CAT_H * cat.scale;
   const cd = (k, s) => { const n = now_(); if (n - (cat.last[k] || 0) < s * 1000) return false; cat.last[k] = n; return true; };
 
@@ -192,7 +214,7 @@
 
   function updatePurr() {
     const c = cat.clip || '';
-    const want = (blocking && cat.pose === 'sit' && cat.mode === 'idle' && cat.idleT > 1) || /^(pet|pet_sit|knead|belly_kick|headbutt)/.test(c) ||
+    const want = NAP ? now_() < (A.purrBoostUntil || 0) : (blocking && cat.pose === 'sit' && cat.mode === 'idle' && cat.idleT > 1) || /^(pet|pet_sit|knead|belly_kick|headbutt)/.test(c) ||
       (cat.mode === 'idle' && (cat.pose === 'lie' || cat.pose === 'belly')) || now_() < (A.purrBoostUntil || 0);
     if (want !== !!A.wantPurr) { if (!want) A.purrGain = 1; purr(want); }
   }
@@ -203,7 +225,7 @@
     d.style.cssText = `left:${x}px;top:${y}px;${css}`; stage.appendChild(d); setTimeout(() => d.remove(), life); return d;
   };
   function hearts(x, y, n = 3) {
-    for (let i = 0; i < n; i++) fx('heart', x - 12 + (i - (n - 1) / 2) * 22, y - 20, `animation-delay:${i * 0.1}s;--dx:${(i - (n - 1) / 2) * 16}px`, 1700, ['❤', '💗', '💕'][i % 3]);
+    for (let i = 0; i < n; i++) fx('heart', x - 12 + (i - (n - 1) / 2) * 22, y - 20, `animation-delay:${i * 0.1}s;--dx:${(i - (n - 1) / 2) * 16}px;background-image:url(assets/ic-${['heart', 'heart3', 'heart2'][i % 3]}.webp)`, 1700);
   }
   function dust(x, y, n = 7, dir = 0) {
     const k = Math.max(0.6, cat.scale / ROAM);
@@ -212,7 +234,7 @@
       fx('dust', x + rnd(-10, 10) * k, y - 4, `--dx:${d * rnd(20, 60) * k}px;--dy:${-rnd(4, 22) * k}px;width:${rnd(10, 22) * k}px;height:${rnd(10, 22) * k}px`, 800);
     }
   }
-  function sparkle(x, y) { for (let i = 0; i < 7; i++) fx('spark', x, y, `--dx:${rnd(-80, 80)}px;--dy:${rnd(-80, 20)}px;animation-delay:${i * 0.04}s`, 1000, pick(['✨', '⭐', '✨'])); }
+  function sparkle(x, y) { for (let i = 0; i < 7; i++) fx('spark', x, y, `--dx:${rnd(-80, 80)}px;--dy:${rnd(-80, 20)}px;animation-delay:${i * 0.04}s;background-image:url(assets/ic-${pick(['star', 'star', 'star2'])}.webp)`, 1000); }
   function shake() { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
   function frameToScreen(fx_, fy_) {
     const a = cat.angle * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = cat.scale;
@@ -226,16 +248,17 @@
   const feetScreen = () => frameToScreen(AX, BOTTOM[cat.pose] || FEET);
   const headScreen = () => frameToScreen(...(HEAD[cat.pose] || HEAD.stand));
   function landFx(strong = 1) { const [x, y] = feetScreen(); dust(x, y, 6 + 3 * strong); sfx('thump', 0.7 + 0.3 * strong); if (blocking && strong > 0.5) shake(); }
-  // biểu cảm trên đầu (❗ ❤ 💤 😾 …)
+  // biểu cảm trên đầu: tên hình trong assets/ic-*.webp
+  for (const n of ['heart', 'heart2', 'heart3', 'star', 'star2', 'bang', 'bolt', 'paw', 'fish']) new Image().src = `assets/ic-${n}.webp`;      // nạp sẵn để lần đầu hiện không bị trống
   const moodEl = $('#mood'); let moodUntil = 0;
-  function mood(e, ms = 1400) { moodEl.textContent = e; moodEl.classList.remove('pop'); void moodEl.offsetWidth; moodEl.classList.add('pop'); moodUntil = now_() + ms; }
+  function mood(e, ms = 1400) { moodEl.style.backgroundImage = `url(assets/ic-${e}.webp)`; moodEl.classList.remove('pop'); void moodEl.offsetWidth; moodEl.classList.add('pop'); moodUntil = now_() + ms; }
 
   // ---------- Hộp bao + vùng chạm ----------
   let probeCache = null;
   function probeCat() {
     if (!curLayer) return null;
     const key = curLayer.tagName === 'VIDEO' ? curLayer.currentTime : -1, n = now_();
-    if (probeCache && probeCache.el === curLayer && probeCache.key === key && n - probeCache.t < 120) return probeCache.p;
+    if (probeCache && probeCache.el === curLayer && n - probeCache.t < (probeCache.key === key ? 400 : 90)) return probeCache.p;      // đọc điểm ảnh video tốn vài ms: 11 lần/giây là đủ
     const p = probeRaw(); probeCache = { el: curLayer, key, t: n, p }; return p;
   }
   function probeRaw() {
@@ -322,14 +345,14 @@
     lieDown: (then) => play('lie_down', { onend: () => { setPose('lie'); then && then(); } }),
     getUp: () => play('get_up', { rate: target() ? 1.9 : 1 }),
     groom: () => play('groom'),
-    knead: () => play('knead', { cues: [[0.5, () => mood('💗', 1600)]] }),
+    knead: () => play('knead', { cues: [[0.5, () => mood('heart', 1600)]] }),
     watch: () => play('watch_track', { cues: [[0.4, () => sfx(pick(['chirp1', 'chirp2']), 0.7, 1, 4000)]] }),
     swat: () => { tired(3); play('swat', { cues: [[cue('swat', 'swish', 0.3), () => sfx('swish2', 1)]] }); },
     bite: (onBite) => { tired(3); play('catch_bite', { cues: [[cue('catch_bite', 'bite', 0.65), () => { const [x, y] = frameToScreen(AX + 120, 650); sparkle(x, y); sfx(pick(['trill1', 'trill2']), 0.9); onBite && onBite(); }]] }); },
     headbutt: () => play('headbutt', { cues: [[0.5, () => meow(false)], [1.2, () => { const [x, y] = headScreen(); hearts(x, y, 2); }]] }),
     reach: () => { tired(4); play('reach_up', { cues: [[cue('reach_up', 'swish', 0.3), () => sfx('swish1', 0.8)], [0.2, () => sfx(pick(['chirp1', 'chirp2']), 0.7, 1, 3000)]] }); },
     scratch: () => play('scratch', { cues: [[0.25, () => sfx('hiss', 0.45, 1, 1500)], [cue('scratch', 'swish', 0.4), () => sfx('swish2', 0.8)]] }),
-    crouchPounce: (getX) => { if (Math.random() < 0.35) return ACT.pounce(getX); play(vid('crouch_wiggle'), { rate: 1.3, cues: [[0.3, () => mood('❗', 900)]], onend: () => ACT.pounce(getX) }); },
+    crouchPounce: (getX) => { if (Math.random() < 0.35) return ACT.pounce(getX); play(vid('crouch_wiggle'), { rate: 1.3, cues: [[0.3, () => mood('bang', 900)]], onend: () => ACT.pounce(getX) }); },
     pounce: (getX) => {
       const id = vid('pounce'); if (!clips[id]) return setPose('stand');
       tired(12);
@@ -362,11 +385,11 @@
       play('meme', { move: (t) => { const d = Math.max(0, Math.min(t, ws) - lt); lt = Math.min(t, ws);
         const W = catW(), lo = Math.min(W * 0.36, innerWidth / 2); cat.u = clamp(cat.u + cat.dir * sp * d, lo, innerWidth - lo); } });
     },
-    bellyRoll: () => play('belly_roll', { cues: [[cue('belly_roll', 'thump', 0.45), () => sfx('thump', 0.5)], [1.5, () => mood('💗', 1500)]] }),
+    bellyRoll: () => play('belly_roll', { cues: [[cue('belly_roll', 'thump', 0.45), () => sfx('thump', 0.5)], [1.5, () => mood('heart', 1500)]] }),
     bellyKick: (n = 2) => { let k = 0; const go = () => play('belly_kick', { onend: () => { if (++k < n) go(); else setPose('belly'); }, cues: [[0.2, () => meow(false)]] }); go(); },
     bellyReturn: () => play('belly_return', { rate: target() ? 1.8 : 1 }),
     zoomies: (n = 3) => {   // chạy loạn: phi qua lại vài lần
-      mood('⚡', 1000); meow(true); cat.zoom = true;
+      mood('bolt', 1000); meow(true); cat.zoom = true;
       const vw = innerWidth; let k = 0;
       const go = () => {
         if (k++ >= n || target()) { cat.zoom = false; return setPose('stand'); }
@@ -395,9 +418,9 @@
   function caught() {   // vồ xong: rơi gần đồ chơi -> bắt được
     const tg = target(); if (!tg || tg.kind === 'treat') return;
     if (Math.abs(tg.x - cat.px) < catW() * 0.7) {
-      sparkle(tg.x, tg.y); sfx(pick(['trill1', 'trill2']), 0.9); toyHide = now_() + 900;
+      sparkle(tg.x, tg.y); sfx(pick(['trill1', 'trill2']), 0.9); toyHide = now_() + 900; if (tg.kind === 'feather') wand.grab(750, now_());
       session.catches++; bond.catches++; gain(3);
-      const c = ++combo.n; combo.t = now_(); toast(tr('Bắt được!', 'Got it!') + (c > 1 ? ` x${c} 🔥` : ' ✨'), 1600);
+      const c = ++combo.n; combo.t = now_(); toast(tr('Bắt được!', 'Got it!') + (c > 1 ? ` x${c}` : ''), 1600, 'star');
     }
   }
   const combo = { n: 0, t: 0 };
@@ -416,7 +439,7 @@
     if (cat.turnA) return true;
     const dx = tg.x - cat.px, adx = Math.abs(dx), face = Math.sign(dx) || cat.dir, W = catW();
     const rel = (cat.py - tg.y) / catH(), feather = tg.kind === 'feather', moving = now_() - ptr.t < 600;
-    if (!cat.noticed) { cat.noticed = true; mood('❗', 900); sfx(pick(['chirp1', 'chirp2']), 0.7, 1, 3000); }
+    if (!cat.noticed) { cat.noticed = true; mood('bang', 900); sfx(pick(['chirp1', 'chirp2']), 0.7, 1, 3000); }
     {
       const want = wantLevel(tg), cur = cat.floor || 0;
       if (want !== cur && cd('hop', 2.5)) { if (hopLevel(cur + Math.sign(want - cur) * Math.min(2, Math.abs(want - cur)), tg.x - face * W * 0.45)) return true; }
@@ -424,11 +447,13 @@
     if (tg.kind === 'treat') {            // đi bộ tới chỗ cá rồi cúi xuống ăn
       if (cat.pose === 'sit') { ACT.sitToStand(); return true; }
       if (face !== cat.dir && adx > W * 0.15) { turnTo(face); return true; }
-      if (adx > W * 0.4) { startWalk(face, adx > W * 1.8); return true; }
-      ACT.eat(eatTreat); return true;
+      if (adx > W * 0.48) { startWalk(face, adx > W * 1.8); return true; }
+      ACT.eat(eatTreat);
+      if (cat.clip === 'eat') { const u0 = cat.u, lo = Math.min(W * 0.36, innerWidth / 2), d = clamp(clamp(tg.x - face * W * MOUTH(), lo, innerWidth - lo) - u0, -W * 0.2, W * 0.2); cat.move = (t) => { const p = clamp(t / (cat.clipDur * 0.28), 0, 1); cat.u = u0 + d * p * p * (3 - 2 * p); }; }      // nhích cho miệng tới đúng miếng cá
+      return true;
     }
     if (cat.energy < 20 && now_() > cat.restUntil) {     // mệt: nằm nghỉ, xoa đầu cho mau lại sức
-      cat.restUntil = now_() + 15000; mood('💤', 2000);
+      cat.restUntil = now_() + 15000;
       if (cat.pose === 'stand') ACT.lieDown(); else ACT.sitToStand(() => ACT.lieDown()); return true;
     }
     if (now_() < cat.restUntil) return false;
@@ -458,15 +483,15 @@
   // bánh thưởng
   const treats = []; let treatsLeft = 3;
   function dropTreat(x, y) {
-    if (treatsLeft <= 0) { toast(tr('Hết bánh cho giờ nghỉ này rồi 🐟', 'No more treats this break 🐟'), 1800); return; }
+    if (treatsLeft <= 0) { toast(tr('Hết bánh cho giờ nghỉ này rồi', 'No more treats this break'), 1800, 'fish'); return; }
     cel = null; treatsLeft--; renderTreat();
-    const el = document.createElement('div'); el.className = 'treat'; el.textContent = '🐟'; stage.appendChild(el); x = clamp(x, 40, innerWidth - 40); el.style.transform = `translate(${x - 18}px,${y - 30}px)`;
-    treats.push({ x, y, vy: 0, el, landed: false });
+    const el = document.createElement('div'); el.className = 'treat'; stage.appendChild(el); x = clamp(x, 40, innerWidth - 40); el.style.transform = `translate(${x - 23}px,${y - 34}px)`;
+    treats.push({ x, y, vy: 0, el, landed: false, sq: 0, sv: 0, rot: rnd(-25, 25), spin: rnd(-160, 160) });
     hurry();
   }
   function eatTreat() {
     const t = treats.shift(); if (!t) return;
-    t.el.remove(); session.treats++; bond.treats++; gain(2); meow(true); const [x, y] = headScreen(); hearts(x, y, 4);
+    t.el.classList.add('eaten'); setTimeout(() => t.el.remove(), 900); session.treats++; bond.treats++; gain(2); meow(true); const [x, y] = headScreen(); hearts(x, y, 4);
     cat.energy = Math.min(100, cat.energy + 25);
   }
   const renderTreat = () => { $('#treatN').textContent = treatsLeft; };
@@ -478,13 +503,14 @@
   }
   let cel = null;
   function decide() {
+    if (GUARD) return;
     if (cel) return celStep();
     if (cat.wantFloor && cat.edge !== 0) return startWalk();
     const tg = target();
     if (tg && (cat.pose === 'stand' || cat.pose === 'sit')) { if (toyDecide(tg)) return; setPose(cat.pose); cat.idleDur = 0.2; return; }
     if (!tg) cat.noticed = false;
     if (tg && (cat.pose === 'lie' || cat.pose === 'belly') && (tg.kind === 'treat' || (cd('wakeF', 4) && Math.random() < 0.5))) {   // có bánh: dậy ngay; cần câu: thỉnh thoảng dậy
-      mood('❗', 900); return cat.pose === 'belly' ? ACT.bellyReturn() : ACT.getUp();
+      mood('bang', 900); return cat.pose === 'belly' ? ACT.bellyReturn() : ACT.getUp();
     }
     const here = blocking, idleUser = now_() - ptr.t > 9000;
     if (cat.pose === 'stand') {
@@ -503,7 +529,7 @@
   }
   function askAttention() {   // mèo đòi chơi khi bạn để yên lâu
     if (!cd('ask', 25)) return setPose(cat.pose);
-    meow(true); mood('🐾', 2000);
+    meow(true); mood('paw', 2000);
     setPose(cat.pose); cat.idleDur = 3;
   }
 
@@ -512,7 +538,7 @@
     const c = window.KS_streak && KS_streak.take(); if (!c) return;
     const xp = { 1: 5, 2: 15, 3: 40 }[c.tier];
     gain(xp);          // cộng điểm trước để lời chúc không bị thông báo lên cấp đè mất
-    toast({ 1: `${c.n} phiên liền, giỏi lắm! 🐾`, 2: `Xong ${c.n} phiên! Mèo ăn mừng 🎉 +3 bánh`, 3: `Ngày xuất sắc: ${c.n} phiên! 🏆 +3 bánh` }[c.tier], 4200);
+    toast({ 1: `${c.n} phiên liền, giỏi lắm!`, 2: `Xong ${c.n} phiên! Mèo ăn mừng, +3 bánh`, 3: `Ngày xuất sắc: ${c.n} phiên! +3 bánh` }[c.tier], 4200, c.tier > 1 ? 'star' : 'paw');
     meow(true); const [hx, hy] = headScreen(); hearts(hx, hy, c.tier * 3);
     if (c.tier > 1) { treatsLeft += 3; renderTreat(); }
     const dash = () => ACT.run(cat.u < innerWidth / 2 ? innerWidth * 0.75 : innerWidth * 0.25, () => setPose('stand'));
@@ -529,7 +555,12 @@
 
   // ---------- Xoa đầu / chạm ----------
   function petAt(x, y, stroke) {
-    hearts(x, y, stroke ? 2 : 3); purrLouder(); session.pets++; bond.pets++; gain(1);
+    if (NAP) {      // đang ngủ lúc bạn làm việc: gừ gừ, thỉnh thoảng hé một mắt, không dậy và không tính điểm
+      hearts(x, Math.max(44, y - 6), stroke ? 1 : 2); purrLouder();
+      if (cat.mode === 'idle' && cd('peek', 9)) play('one_eye', { onend: () => setPose('lie') });
+      return;
+    }
+    hearts(x, y - 14, stroke ? 1 : 3); purrLouder(); session.pets++; bond.pets++; gain(1);
     cat.energy = Math.min(100, cat.energy + 6);
     const n = now_(); cat.pets = cat.pets.filter((t) => n - t < 12000); cat.pets.push(n);
     if (Math.random() < 0.35) meow(false);
@@ -539,7 +570,7 @@
     const k = cat.pets.length;
     if (cat.pose === 'stand' || cat.mode === 'walk') {
       cat.pose = 'stand';
-      if (k >= 7 && level() >= 2 && Math.random() < 0.5) { mood('💗', 1800); return ACT.lieDown(() => ACT.bellyRoll()); }
+      if (k >= 7 && level() >= 2 && Math.random() < 0.5) { mood('heart', 1800); return ACT.lieDown(() => ACT.bellyRoll()); }
       if (k >= 3 && Math.random() < 0.45) return ACT.headbutt();
       play(vid('pet'));
     } else if (cat.pose === 'sit') {
@@ -548,8 +579,17 @@
     } else if (cat.pose === 'lie') { if (k >= 2 && cat.mode === 'idle') ACT.knead(); }
     else if (cat.pose === 'belly') { if (cat.mode === 'idle') { session.belly++; ACT.bellyKick(1 + (Math.random() < 0.5)); } }
   }
+  // Chỉ rê chuột qua lại trên mèo, không nhấn: gừ gừ, lâu lâu một trái tim. Không tính điểm, không làm mèo đổi tư thế.
+  const HV_ = { d: 0, t: 0, heart: 0 };
+  function hoverPet(x, y, dist) {
+    const n = now_(); if (n - HV_.t > 1200) { HV_.d = 0; dist = 0; } HV_.t = n; HV_.d += Math.min(dist, 80); HV_.heart += Math.min(dist, 80);
+    if (HV_.d < 50) return;      // lướt ngang qua thì thôi
+    HV_.d = 25; purrLouder(2500);
+    if (HV_.heart > 260) { HV_.heart = 0; hearts(x, Math.max(44, y - 10), 1); }
+  }
   function touchCat(x, y, zone) {
     if (cat.mode === 'held') return;
+    if (NAP) return petAt(x, y);
     if (cat.pose === 'belly') { if (cat.mode === 'idle') { session.belly++; gain(2); hearts(x, y, 2); ACT.bellyKick(2); } return; }
     if (zone === 'head') return petAt(x, y);
     const busy = cat.mode !== 'idle' && cat.mode !== 'walk';
@@ -570,7 +610,8 @@
     cat.mode = 'held'; cat.pose = 'held'; cat.held = {}; cat.heldSince = now_(); A.hiss = false; cat.clip = null; cat.clipEl = null; cat.onend = null; cat.move = null;
     cat.edge = 0; cat.angle = 0; cat.jump = null; cat.turnA = null; cat.zoom = false; cat.floor = 0;
     const c = clips.held_dangle; if (c) { ensure(c); c.el.loop = true; c.el.currentTime = 0; c.el.play().catch(() => {}); cat.clipEl = c.el; showVideo(c.el, 'held'); } else show(posesImg.held);
-    meow(true); updatePurr(); document.body.classList.add('dragging');
+    if (NAP) for (const k of ['land', 'lie_down']) if (clips[k]) ensure(clips[k]);
+    meow(!NAP); updatePurr(); document.body.classList.add('dragging');
   }
   function endDrag(flick = false) {
     document.body.classList.remove('dragging');
@@ -578,6 +619,7 @@
     A.hiss = false;
     // lấy theo vị trí ngón tay (mèo có thể đang đuổi theo chậm một nhịp khi máy bận)
     cat.angle = 0; cat.px = ptr.x - (GRIP[0] - AX) * cat.scale; cat.py = ptr.y - (GRIP[1] - FEET) * cat.scale;
+    if (NAP) return toss();
     const u = clamp(cat.px, catW() * 0.36, innerWidth - catW() * 0.36), top = nLevels() - 1;
     if (flick && levelY(top) < cat.py) {      // hất lên: mèo bay lên tầng cao nhất
       cat.shelfHold = now_() + rnd(20000, 40000); cat.pose = 'stand'; setPose('stand');
@@ -592,6 +634,20 @@
     }
     cat.u = u; fallTo(k);
   }
+  // Mèo ngủ ở trang làm việc: thả đâu nằm đó, thảy thì bay theo đà tay rồi đáp
+  const napSpot = (x, y) => [clamp(x, catW() * 0.55, innerWidth - catW() * 0.55), clamp(y, catH() * 0.75, HV() - 6)];
+  function toss() {
+    const n = now_(), still = n - (ptr.pt || 0) > 90, vx = still ? 0 : clamp(ptr.vx, -3200, 3200), vy = still ? 0 : clamp(ptr.vy, -3200, 3200);
+    const [x, y] = napSpot(cat.px + vx * 0.24, cat.py + vy * 0.24), far = Math.hypot(x - cat.px, y - cat.py);
+    cat.mode = 'jump'; cat.pose = 'held'; cat.clip = null; cat.clipEl = null; cat.onend = null; cat.move = null; cat.turnA = null; show(posesImg.held);
+    cat.jump = { t: 0, dur: 0.22 + Math.min(0.5, far / 1500), from: { x: cat.px, y: cat.py, a: 0 }, to: { edge: 0, u: x, dir: cat.dir, x, y, a: 0, floor: 1, shelfY: y }, arc: Math.min(110, far * 0.22) };
+    if (far > 160) sfx('swish1', 0.4);
+  }
+  function napLand() {
+    const down = () => { if (clips.lie_down) play('lie_down', { rate: 1.5, onend: () => setPose('lie') }); else setPose('lie'); }, th = cue('land', 'thump', 0.48);
+    if (K2.onLand) K2.onLand();
+    if (clips.land) play('land', { start: Math.max(0, th - 0.12), rate: 1.5, cues: [[th, () => { const [x, y] = feetScreen(); dust(x, y, 6); sfx('thump', 0.35); }]], onend: down }); else down();
+  }
   // tầng gần nhất ngay dưới chân mèo (thả ở đâu thì đáp ở đó, không rơi thẳng xuống đáy)
   function landLevel(py) { for (let k = nLevels() - 1; k > 0; k--) if (levelY(k) >= py - catH() * 0.45) return k; return 0; }      // nới gần nửa thân mèo: thả hơi thấp hơn kệ vẫn lên được kệ
   function fallTo(k) {
@@ -602,15 +658,18 @@
 
   // ---------- Vòng lặp ----------
   // Cỡ mèo trong giờ nghỉ: đủ to để thu hút nhưng không che hết màn hình làm việc
-  const PLAY = () => (SMALL ? (innerWidth > innerHeight ? Math.min(innerWidth * 0.34 / CAT_LEN, innerHeight * 0.42 / FH) : Math.min(innerWidth * 0.58 / CAT_LEN, innerHeight * 0.5 / FH)) : ROAM * 1.5);     // điện thoại dọc: dài ~58% bề ngang; ngang: nhỏ hơn để có chỗ chạy
+  // nhỏ hơn 10% so với bản 2.x; khung hẹp thì không quá 45% bề ngang
+  const EXT_K = MODE === 'ext' ? 0.9 : 1;
+  const PLAY = () => (NAP ? 0.228 : MODE === 'ext' ? Math.min(EXT_K * PLAY0(), innerWidth * 0.45 / CAT_LEN) : PLAY0());
+  const PLAY0 = () => (SMALL ? (innerWidth > innerHeight ? Math.min(innerWidth * 0.34 / CAT_LEN, innerHeight * 0.42 / FH) : Math.min(innerWidth * 0.58 / CAT_LEN, innerHeight * 0.5 / FH)) : ROAM * 1.5);     // điện thoại dọc: dài ~58% bề ngang; ngang: nhỏ hơn để có chỗ chạy
   function wantScale(vw, vh) {
     if (!blocking || cat.edge !== 0) return ROAM;
     return PLAY();
   }
   function tick(now) {
     const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
-    requestAnimationFrame(tick);
-    if (!clips.walk || !posesImg.stand || !innerWidth || !innerHeight) return;
+    if (NAP && !ptr.inside && !fur.energy && cat.mode === 'idle') setTimeout(() => requestAnimationFrame(tick), 70); else requestAnimationFrame(tick);      // ngủ yên: ~12 lần/giây là đủ, đỡ tốn máy lúc bạn làm việc
+    if (!(clips.walk || NAP) || !posesImg.stand || !innerWidth || !innerHeight) return;
     if (!Number.isFinite(cat.u + cat.px + cat.py + cat.scale)) { cat.scale = PLAY(); cat.u = cat.px = innerWidth / 2; cat.py = HV(); cat.edge = cat.floor = cat.angle = 0; cat.jump = null; cat.exit = cat.enter = false; setPose('stand'); }      // phòng hờ: vị trí hỏng thì đưa mèo về giữa
     const vw = innerWidth, vh = HV();
     const visible = blocking || cat.exit;
@@ -623,8 +682,11 @@
     if (cat.mode === 'idle' || cat.pose === 'lie') cat.energy = Math.min(100, cat.energy + dt * (cat.pose === 'lie' ? 4 : 1));
 
     for (const t of treats) {      // bánh rơi xuống sàn, nảy nhẹ
-      if (!t.landed) { t.vy += 2400 * dt; t.y += t.vy * dt; if (t.y >= vh - 18) { t.y = vh - 18; if (t.vy > 300) t.vy = -t.vy * 0.35; else t.landed = true; } }
-      t.el.style.transform = `translate(${t.x - 18}px,${t.y - 30}px)`;
+      if (!t.landed) { t.vy += 2400 * dt; t.y += t.vy * dt; if (t.y >= vh - 18) { t.y = vh - 18; t.sq = Math.min(0.42, t.vy / 3200); if (t.vy > 260) { t.vy *= -0.36; t.spin *= -0.5; } else t.landed = true; } }
+      t.sv += (-420 * t.sq - 20 * t.sv) * Math.min(dt, 0.033); t.sq += t.sv * Math.min(dt, 0.033);                                  // bẹp rồi nảy lại
+      t.rot = t.landed ? t.rot * Math.exp(-dt * 10) : t.rot + t.spin * dt;
+      const st = t.landed ? 0 : Math.min(0.16, Math.abs(t.vy) / 9000);
+      t.el.style.transform = `translate(${t.x - 23}px,${t.y - 34}px) rotate(${t.rot.toFixed(1)}deg) scale(${(1 + t.sq * 0.8 - st * 0.6).toFixed(3)},${(1 - t.sq + st).toFixed(3)})`;
     }
 
     cat.idleT += dt;
@@ -635,7 +697,7 @@
       if (j.t >= j.dur) {
         cat.edge = j.to.edge; cat.u = j.to.u; cat.dir = j.to.dir; cat.jump = null; cat.px = j.to.x; cat.py = j.to.y; cat.angle = j.to.a;
         cat.floor = j.to.edge === 0 ? j.to.floor : 0; cat.shelfY = j.to.shelfY;
-        if (j.level) { landFx(0.6); setPose('stand'); cat.idleDur = 0.4; } else startWalk();
+        if (NAP) napLand(); else if (j.level) { landFx(0.6); setPose('stand'); cat.idleDur = 0.4; } else startWalk();
       }
     } else if (cat.mode === 'walk') {
       const tg = cat.exit || cat.enter ? null : target();
@@ -643,7 +705,7 @@
       else if (cat.enter) { if (Math.abs(vw / 2 - cat.u) < W * 0.3) { cat.enter = false; setPose('stand'); cat.idleDur = 0.1; meow(true); maybeCelebrate(); } }
       else if (tg) {
         if (cat.edge === 0 && wantLevel(tg) !== (cat.floor || 0) && (cat.last.hop || 0) + 2500 < now_()) { setPose('stand'); cat.idleDur = 0; }
-        else if (cat.edge === 0) { const dx = tg.x - cat.px; if (Math.abs(dx) < W * (tg.kind === 'treat' ? 0.35 : 0.8)) { setPose('stand'); cat.idleDur = 0; } else if (Math.sign(dx) !== cat.dir) turnTo(Math.sign(dx)); }
+        else if (cat.edge === 0) { const dx = tg.x - cat.px; if (Math.abs(dx) < W * (tg.kind === 'treat' ? 0.45 : 0.8)) { setPose('stand'); cat.idleDur = 0; } else if (Math.sign(dx) !== cat.dir) turnTo(Math.sign(dx)); }
         else { cat.wantFloor = true; cat.dir = -upDir(); }
       } else if (!cat.exit && !cat.enter && cat.walkT > cat.walkFor) { cat.walkT = 0; if (cat.edge === 0) setPose('stand'); else cat.walkFor = 3; }
       cat.walkT += dt;
@@ -665,7 +727,7 @@
       if (cat.py >= cat.fall.y - 0.5) { const id = vid('land'), th = cue(id, 'thump', 0.48); play(id, { start: Math.max(0, th - 0.2), rate: 1.2, cues: [[th, () => landFx(1)]], onend: () => { setPose('stand'); cat.idleDur = 0.5; } }); }
     } else if (cat.mode === 'held') {
       const hsec = (now_() - cat.heldSince) / 1000;
-      if (hsec > 4 && !A.hiss) { A.hiss = true; sfx('hiss', 1); const c = clips.hiss_squirm; if (c) { ensure(c); c.el.loop = true; c.el.currentTime = 0; c.el.play().catch(() => {}); cat.clipEl = c.el; showVideo(c.el, 'held'); } }
+      if (hsec > 4 && !A.hiss && !NAP) { A.hiss = true; sfx('hiss', 1); const c = clips.hiss_squirm; if (c) { ensure(c); c.el.loop = true; c.el.currentTime = 0; c.el.play().catch(() => {}); cat.clipEl = c.el; showVideo(c.el, 'held'); } }
     }
 
     // hướng + nhảy nhẹ khi quay đầu
@@ -695,17 +757,17 @@
     }
     catEl.style.transform = `translate(${cat.px}px,${cat.py + cat.hop}px) rotate(${cat.angle}deg) scale(${flip * cat.scale},${cat.scale}) translate(${-AX}px,${-FEET}px)`;
 
-    if (cat.edge === 0 && !cat.floor && cat.mode !== 'held' && cat.mode !== 'jump') {      // bóng dưới chân
+    if (cat.edge === 0 && (!cat.floor || NAP) && cat.mode !== 'held' && cat.mode !== 'jump') {      // bóng dưới chân
       const bw = W * (cat.pose === 'lie' || cat.pose === 'belly' ? 0.95 : 0.75) * (1 + cat.hop / H * 0.6);
       shadow.style.cssText = `opacity:${cat.mode === 'fall' ? 0.15 : 0.32};width:${bw}px;height:${bw * 0.1}px;left:${cat.px - bw / 2}px;top:${cat.py - bw * 0.05 + ((BOTTOM[cat.pose] || FEET) - FEET) * cat.scale}px`;
     } else shadow.style.opacity = 0;
-    const [hx, hy] = headScreen();                                             // biểu cảm + zZz
+    const [hx, hy] = headScreen();                                             // biểu cảm
     moodEl.style.transform = `translate(${hx}px,${hy - 40 * Math.max(0.8, cat.scale / ROAM * 0.7)}px)`; moodEl.style.opacity = now < moodUntil ? 1 : 0;
-    if (cat.pose === 'lie' && cat.mode === 'idle' && now - (cat.lastZ || 0) > 1800) { cat.lastZ = now; fx('zzz', hx, hy - 20, `font-size:${Math.max(18, 26 * cat.scale / ROAM)}px`, 2600, 'z'); }
     if (posesImg[cat.pose]) posesImg[cat.pose].style.setProperty('--b', 1 + 0.008 * Math.sin(now / 520));
     if (combo.n && now - combo.t > 8000) combo.n = 0;
     if (now - (cat.lastPurrChk || 0) > 300) { cat.lastPurrChk = now; updatePurr(); if (A.purrGain > 1 && now > (A.purrBoostUntil || 0)) { A.purrGain = 1; if (A.purr && A.ac) A.purr.g.gain.setTargetAtTime(1, A.ac.currentTime, 0.8); } }
     drawToys(now, dt);
+    touchFx(dt); if (K2.onTick) K2.onTick(dt, now);
     if (blocking) {
       const left = Math.max(0, state.endsAt - Date.now());
       $('#sub').textContent = `${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, '0')}`;
@@ -713,15 +775,31 @@
     $('#dbg').textContent = location.hash === '#debug' ? `${cat.mode} ${cat.pose} ${cat.clip || ''} t=${t.toFixed(2)} tool=${tool} s=${cat.scale.toFixed(2)} e=${cat.energy | 0}` : '';
   }
 
+  // ---------- Bàn tay chạm vào lông ----------
+  const TF = { k: 0, over: null, chk: 0, sx: 0, sy: 0, vx: 0, vy: 0 };
+  function touchFx(dt) {
+    const n = now_(), usable = (!GUARD || NAP) && blocking && tool === 'hand' && ptr.inside && cat.mode !== 'held' && cat.mode !== 'fall' && !(press && press.drag);
+    const stroking = usable && !!press && !!press.zone;
+    if (!usable) TF.over = null;
+    else if (n - TF.chk > 60) { TF.chk = n; TF.over = zoneAt(ptr.x, ptr.y, 2); }
+    const over = usable && (stroking || (TF.over && !ptr.touch));
+    const dx = ptr.x - TF.sx, dy = ptr.y - TF.sy; TF.sx = ptr.x; TF.sy = ptr.y;
+    const e = 1 - Math.exp(-dt * 16); TF.vx += (dx / Math.max(dt, 0.004) - TF.vx) * e; TF.vy += (dy / Math.max(dt, 0.004) - TF.vy) * e;
+    TF.k += ((over ? (stroking ? 1 : 0.42) : 0) - TF.k) * (1 - Math.exp(-dt * 15));
+    const lift = blocking && tool === 'hand' && cat.mode === 'held', shown = over || lift;      // lift: tay nắm gáy mèo
+    const body = document.body; if ((body.dataset.hand === '1') !== !!shown) body.dataset.hand = shown ? '1' : '';
+    hand.step({ x: ptr.x, y: ptr.y, vx: TF.vx, vy: TF.vy, show: shown, press: stroking || lift, grab: lift, size: clamp(catW() * 0.2, 58, 118) }, dt);
+    if (TF.k > 0.02 && over) {
+      const [x, y] = screenToFrame(ptr.x, ptr.y), [x0, y0] = screenToFrame(ptr.x - dx, ptr.y - dy);
+      fur.step({ x, y, dx: clamp(x - x0, -90, 90), dy: clamp(y - y0, -90, 90), k: TF.k, press: stroking ? 1 : 0.15 }, dt, 104);
+    } else if (fur.energy) fur.step(null, dt, 104);
+    const v = curLayer && curLayer.tagName === 'VIDEO', c = v && clips[cat.clip];
+    fur.draw(curLayer, { zoom: c && c.el === curLayer ? c.zoom : 1, breathe: v ? 1 : 1 + 0.008 * Math.sin(n / 520) }, dt, cat.scale);
+  }
+
   // ---------- Vẽ laser + cần câu ----------
-  const dot = $('#laser'), wandSvg = $('#wand');
-  const NS = 'http://www.w3.org/2000/svg', mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const k in attrs) el.setAttribute(k, attrs[k]); wandSvg.appendChild(el); return el; };
-  const W_ = { rod: mk('line', { stroke: '#d98bb0', 'stroke-linecap': 'round' }), grip: mk('line', { stroke: '#f4f1ec', 'stroke-linecap': 'round', style: 'filter:drop-shadow(0 1px 1px #0005)' }),
-    str: mk('line', { stroke: '#666', 'stroke-width': 1 }), knot: mk('circle', { fill: '#e3b33a' }), g: mk('g', {}) };
-  W_.img = document.createElementNS(NS, 'image'); W_.img.setAttribute('href', 'assets/feather.svg'); W_.g.appendChild(W_.img);
-  const setA = (el, o) => { for (const k in o) el.setAttribute(k, o[k]); };
-  const wand = { fx: innerWidth / 2, fy: innerHeight / 2, vx: 0, vy: 0, tx: innerWidth / 2, ty: innerHeight / 2, init: false };
-  let trailT = 0;
+  const dot = $('#laser'), wandEl = $('#wand');
+  const wand = KTouch.Wand(wandEl);
   function drawToys(now, dt) {
     const showLaser = tool === 'laser' && ptr.inside && (!ptr.touch || now - ptr.t < 6000);
     dot.style.display = showLaser ? 'block' : 'none';
@@ -730,26 +808,9 @@
       dot.style.transform = `translate(${ptr.x + (jit ? rnd(-jit, jit) : 0)}px,${ptr.y + (jit ? rnd(-jit, jit) : 0)}px)`;
     }
     const showWand = tool === 'feather' && ptr.inside;
-    wandSvg.style.display = showWand ? 'block' : 'none';
+    wandEl.style.display = showWand ? 'block' : 'none';
     if (showWand) {
-      // đầu cần đi theo con trỏ, cán cầm ở dưới chĩa lên rồi cong xuống; dây + lông treo ở đầu cần, đung đưa như con lắc
-      const k = SMALL ? 0.8 : 1, L = 48 * k;
-      wand.tx += (ptr.x - wand.tx) * Math.min(1, dt * 18); wand.ty += (ptr.y - wand.ty) * Math.min(1, dt * 18);
-      if (!wand.init) { wand.fx = wand.tx; wand.fy = wand.ty + L; wand.vx = wand.vy = 0; wand.init = true; }
-      wand.vy += 1500 * dt; wand.vx *= 0.985; wand.vy *= 0.985;
-      wand.fx += wand.vx * dt; wand.fy += wand.vy * dt;
-      const ddx = wand.fx - wand.tx, ddy = wand.fy - wand.ty, d = Math.hypot(ddx, ddy) || 1;
-      if (d > L) { const nx = ddx / d, ny = ddy / d; wand.fx = wand.tx + nx * L; wand.fy = wand.ty + ny * L; const vn = wand.vx * nx + wand.vy * ny; if (vn > 0) { wand.vx -= vn * nx; wand.vy -= vn * ny; } }
-      const vw = innerWidth, side = wand.tx < vw * 0.55 ? 1 : -1;
-      // cán thẳng: tay cầm ở phía dưới-bên cạnh, chĩa chéo lên tới đầu cần (con trỏ)
-      const hx = wand.tx + side * 150 * k, hy = wand.ty + 210 * k, gx = wand.tx + side * 118 * k, gy = wand.ty + 165 * k;
-      const ang = Math.atan2(wand.fx - wand.tx, wand.fy - wand.ty) * -180 / Math.PI, fs = 46 * k;
-      setA(W_.rod, { x1: wand.tx, y1: wand.ty, x2: hx, y2: hy, 'stroke-width': 2.6 * k });
-      setA(W_.grip, { x1: gx, y1: gy, x2: hx, y2: hy, 'stroke-width': 7 * k });
-      setA(W_.str, { x1: wand.tx, y1: wand.ty, x2: wand.fx, y2: wand.fy });
-      setA(W_.knot, { cx: wand.fx, cy: wand.fy, r: 2.5 * k });
-      W_.g.setAttribute('transform', `translate(${wand.fx},${wand.fy}) rotate(${ang + 135})`);
-      if (W_.fs !== fs) { W_.fs = fs; setA(W_.img, { x: -fs * 0.1, y: -fs * 0.84, width: fs, height: fs }); }
+      wand.step(ptr.x, ptr.y, SMALL ? 0.74 : 1, dt, now);
       const sp = Math.hypot(ptr.vx, ptr.vy);
       if (sp > 700) sfx(pick(['rustle1', 'rustle2']), Math.min(0.9, sp / 2500), 1, 350);
     } else wand.init = false;
@@ -758,54 +819,72 @@
 
   // ---------- Chuột / chạm ----------
   let press = null;
+  // Mất tín hiệu nhả (nhả ngoài cửa sổ, đổi cửa sổ, hệ thống hủy chạm…): thả mèo xuống nhẹ nhàng, không bao giờ để dính tay
+  function letGo() { press = null; ptr.down = false; ptr.vx = ptr.vy = 0; if (cat.mode === 'held') endDrag(); }
   addEventListener('pointermove', (e) => {
+    if (press && e.pointerId !== press.id) return;       // ngón tay thứ hai: bỏ qua
+    if ((press || cat.mode === 'held') && (press ? e.pointerType !== 'touch' && !(e.buttons & 1) : true)) { ptr.x = e.clientX; ptr.y = e.clientY; letGo(); }
     const n = now_(), dtp = Math.max(1, n - (ptr.pt || n));
     ptr.vx = (e.clientX - ptr.x) / dtp * 500 + ptr.vx * 0.5; ptr.vy = (e.clientY - ptr.y) / dtp * 500 + ptr.vy * 0.5; ptr.pt = n;
     const ddist = Math.hypot(e.clientX - ptr.x, e.clientY - ptr.y);
     ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = n; ptr.inside = true; ptr.touch = e.pointerType === 'touch';
     if (press) { press.trail.push([e.timeStamp, e.clientY]); while (press.trail.length > 1 && e.timeStamp - press.trail[0][0] > 140) press.trail.shift(); }
-    if (press) {
-      if (press.zone === 'head' && tool === 'hand') {          // vuốt đầu: cứ ~120px vuốt là 1 lần xoa
-        press.stroke += ddist; if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) press.moved = true;
-        if (press.stroke > 90 * Math.max(0.8, cat.scale / ROAM * 0.5)) { press.stroke = 0; petAt(e.clientX, e.clientY, true); }
-      } else if (!press.drag && press.zone && press.zone !== 'head' && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 12) { press.drag = true; startDrag(); }
+    if (press && !press.drag && press.zone) {
+      const mx = e.clientX - press.x, my = e.clientY - press.y, far = Math.hypot(mx, my);
+      if (tool !== 'hand') { if (press.zone !== 'head' && far > 12) { press.drag = true; startDrag(); } }
+      else {
+        // vuốt dọc thân là xoa; kéo lên (hoặc giữ yên một lúc rồi kéo) là xách mèo lên
+        if (!press.moved && far > 10) { press.moved = true; press.lift = (NAP || press.zone !== 'head') && (my < -Math.abs(mx) * 0.9 || (press.rest && e.timeStamp - press.t0 > 480)); }
+        if (NAP ? press.lift || Math.abs(my) > catH() * 0.4 || Math.abs(mx) > catW() * 0.6 : press.zone !== 'head' && (press.lift || my < -catH() * 0.55)) { press.drag = true; startDrag(); }
+        else if (press.moved) {
+          press.stroke += ddist;
+          if (press.stroke > 90 * Math.max(0.8, cat.scale / ROAM * 0.5)) { press.stroke = 0; if (zoneAt(e.clientX, e.clientY, 3)) petAt(e.clientX, e.clientY, true); }
+        }
+      }
     }
     if (tool === 'hand' && !press && n - (cat.lastCur || 0) > 50) {
-      cat.lastCur = n; const z = zoneAt(e.clientX, e.clientY);
-      document.body.dataset.cur = z === 'head' ? 'hand' : z ? 'point' : '';
+      cat.lastCur = n; TF.chk = n; TF.over = zoneAt(e.clientX, e.clientY, 2);
     }
+    if (tool === 'hand' && !press && !ptr.touch && TF.over && blocking && (!GUARD || NAP) && cat.mode !== 'held') hoverPet(e.clientX, e.clientY, ddist);
   });
   addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') ptr.inside = false; });
   document.addEventListener('mouseleave', () => { ptr.inside = false; });
   addEventListener('pointerdown', (e) => {
     ptr.x = e.clientX; ptr.y = e.clientY; ptr.inside = true; ptr.t = now_(); ptr.down = true; ptr.touch = e.pointerType === 'touch';
-    if (e.target.closest('#assist, #extBar')) return;
+    if ((GUARD && !NAP) || e.target.closest('#assist, #extBar, #napBox')) return;
+    if (e.pointerType !== 'touch' && e.button !== 0) return;      // chỉ nút trái mới vuốt và nhấc mèo
+    if (press && e.pointerId !== press.id && e.pointerType === 'touch' && !e.isPrimary) return;
+    if (cat.mode === 'held') { letGo(); return; }        // đang dính tay mà bấm: thả ra
     ptr.jab = now_();
     const z = zoneAt(e.clientX, e.clientY, ptr.touch ? 3 : 1);
     if (z) cel = null;                                   // chạm vào mèo: bỏ qua màn ăn mừng
     if (tool === 'treat' && !z) { dropTreat(e.clientX, e.clientY); return; }
-    press = { x: e.clientX, y: e.clientY, zone: z, drag: false, stroke: 0, moved: false, t0: e.timeStamp, trail: [[e.timeStamp, e.clientY]] };
-    if (z === 'head' && tool === 'hand') document.body.dataset.cur = 'stroke';
+    press = { id: e.pointerId, x: e.clientX, y: e.clientY, zone: z, drag: false, stroke: 0, moved: false, t0: e.timeStamp, trail: [[e.timeStamp, e.clientY]] };
+    // giữ yên nửa giây: đếm bằng nhịp ngắn để lúc máy kẹt không bị tính nhầm là đang giữ
+    const mine = press; let beats = 0; const hold = setInterval(() => { if (press !== mine || mine.moved) clearInterval(hold); else if (++beats >= 8) { mine.rest = true; clearInterval(hold); } }, 60);
   });
   addEventListener('pointerup', (e) => {
-    ptr.down = false; if (!press) return; const p = press; press = null;
-    if (tool === 'hand') document.body.dataset.cur = '';
+    if (press && e.pointerId !== press.id) return;
+    ptr.down = false; if (!press) { if (cat.mode === 'held') letGo(); return; } const p = press; press = null;
     // hất lên: đo quãng ngón tay đi trong ~140ms cuối theo giờ của sự kiện (không phụ thuộc máy đang chậm hay nhanh)
     const a = p.trail.find((v) => e.timeStamp - v[0] <= 140), dt = a ? e.timeStamp - a[0] : 0, dy = a ? e.clientY - a[1] : 0;
     // hoặc cả cú chạm rất ngắn mà đi lên xa (máy bận làm các điểm vuốt tới trễ, lệch vận tốc cuối)
     const flick = (dt >= 16 && dy < -45 && dy / dt * 1000 < -800) || (e.timeStamp - p.t0 < 450 && e.clientY - p.y < -120);
     // máy bận có thể gộp hết các điểm di chuyển: chỉ nhận chạm + nhả, vẫn phải tính là một cú hất
-    if (!p.drag && p.zone && tool === 'hand' && flick) { startDrag(); p.drag = true; }
+    if (!NAP && !p.drag && p.zone && tool === 'hand' && flick) { startDrag(); p.drag = true; }
     if (p.drag) { ptr.x = e.clientX; ptr.y = e.clientY; return endDrag(flick); }
-    if (p.zone === 'head' && p.moved) return;                   // vừa vuốt xong
+    if (p.moved && tool === 'hand') return;                   // vừa vuốt xong
     if (p.zone && (tool === 'hand' || tool === 'treat' || cat.pose === 'lie' || cat.pose === 'belly')) touchCat(e.clientX, e.clientY, p.zone);
   });
+  addEventListener('pointercancel', (e) => { if (!press || e.pointerId === press.id) letGo(); });
+  addEventListener('blur', () => { if (press) letGo(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) letGo(); });
   addEventListener('contextmenu', (e) => { e.preventDefault(); if (tool !== 'hand') setTool('hand'); });
 
   // ---------- UI ----------
   function setTool(t) {
     cel = null; tool = t; document.querySelectorAll('[data-tool]').forEach((b) => b.classList.toggle('on', b.dataset.tool === t));
-    document.body.dataset.tool = t; document.body.dataset.cur = '';
+    document.body.dataset.tool = t;
     cat.wantFloor = t === 'laser' || t === 'feather'; cat.noticed = false;
     if (t === 'feather') hurry(); else if (cat.mode === 'idle') cat.idleT = cat.idleDur;
   }
@@ -813,7 +892,7 @@
   addEventListener('keydown', (e) => { if (e.target.tagName === 'INPUT') return; const m = { 1: 'hand', 2: 'feather' }[e.key]; if (m) setTool(m); });
 
   // ---------- Nút nổi kiểu AssistiveTouch ----------
-  const assist = $('#assist'), fab = $('#fab'), menu = $('#menu'), FS = 56;
+  const assist = $('#assist'), fab = $('#fab'), menu = $('#menu'), FS = 60;
   let fabPos; try { fabPos = JSON.parse(localStorage.getItem('kitten2-fab')); } catch (_) {}
   fabPos = fabPos || { side: 1, y: 0.55 };
   let awakeT = 0, openT = 0;
@@ -822,7 +901,7 @@
   function placeFab(x, y) {
     if (x === undefined) { x = fabPos.side ? innerWidth - FS - 8 : 8; y = Math.max(8, Math.min(fabPos.y * innerHeight, innerHeight - FS - 8)); }
     assist.style.transform = `translate(${x}px,${y}px)`;
-    menu.style.left = fabPos.side ? 'auto' : (FS + 8) + 'px'; menu.style.right = fabPos.side ? (FS + 8) + 'px' : 'auto';
+    menu.style.left = fabPos.side ? 'auto' : (FS + 8) + 'px'; menu.style.right = fabPos.side ? '10px' : 'auto';
   }
   placeFab(); addEventListener('resize', () => placeFab());
   let fdrag = null;
@@ -840,7 +919,7 @@
   menu.addEventListener('click', () => { wake(); closeLater(2500); });
   $('#treatBtn').addEventListener('click', () => {
     if (!blocking) return;
-    const W = catW(), x = clamp(cat.px + (cat.dir || 1) * W * rnd(0.3, 0.55), 50, innerWidth - 50);
+    const W = catW(), x = clamp(cat.px + (cat.dir || 1) * W * rnd(0.44, 0.6), 50, innerWidth - 50);
     dropTreat(x, Math.max(40, (cat.floor ? cat.shelfY : HV()) - catH() * 1.4));
   });
   assist.addEventListener('pointerenter', wake);
@@ -883,7 +962,7 @@
       const on = blocking || cat.exit;
       if (on) toastEl.style.top = Math.max(8, Math.min(innerHeight - 60, headScreen()[1] - 110)) + 'px';
       let s = '';
-      if ((blocking && tool === 'feather') || cat.mode === 'held') { s = 'all'; cur = null; }
+      if ((blocking && tool === 'feather') || cat.mode === 'held' || (press && press.moved)) { s = 'all'; cur = null; }
       else if (on && catEl.style.display !== 'none') {
         const n = need();
         if (n[2] <= n[0] || n[3] <= n[1]) {      // mèo đang ở ngoài mép: giữ ô nhỏ để WebView vẫn chạy khung hình, nếu không mèo sẽ đứng hình luôn
@@ -908,6 +987,7 @@
   let sizeTimer = 0, oldLevels = nLevels();
   addEventListener('resize', () => { clearTimeout(sizeTimer); sizeTimer = setTimeout(onSize, 180); });      // chờ xoay xong: Android báo vài kích thước trung gian
   function onSize() {
+    if (NAP) return;      // nap.js tự đặt lại chỗ nằm
     const w = innerWidth, h = innerHeight; if (!w || !h || (w === sizeW && h === sizeH)) return;      // khung tạm về 0 (bị ẩn): giữ cỡ cũ, nếu không sẽ chia cho 0
     const rotated = (w > h) !== (sizeW > sizeH), rx = w / sizeW, oldN = oldLevels, oldF = cat.floor || 0; sizeW = w; sizeH = h;
     for (const t of treats) { t.x = clamp(t.x * rx, 40, w - 40); t.landed = false; }
@@ -926,7 +1006,8 @@
   }
 
   function applyState(s) {
-    state = s; const should = s.phase === 'break';
+    state = s; if (GUARD) { blocking = true; if (A.master) A.master.gain.value = state.volume; return; }
+    const should = s.phase === 'break';
     if (should && !blocking) {
       blocking = true; dim.classList.add('on'); bubble.classList.add('on'); document.body.classList.add('blocking'); if (state.music) musicOn(true); meow(true);
       session = { pets: 0, catches: 0, treats: 0, belly: 0 }; treatsLeft = 3; renderTreat(); cat.wantFloor = true;
@@ -940,7 +1021,7 @@
       cel = null; blocking = false; cat.enter = false; cat.exit = true; treats.splice(0).forEach((t) => t.el.remove());
       if (cat.mode === 'held' || cat.mode === 'fall') { document.body.classList.remove('dragging'); cat.mode = 'idle'; }
       cat.pose = 'stand'; startWalk(cat.u < innerWidth / 2 ? -1 : 1, true); dim.classList.remove('on'); bubble.classList.remove('on'); document.body.classList.remove('blocking'); musicOn(false);
-      toast(tr(`Giờ nghỉ: xoa đầu ${session.pets} · bắt được ${session.catches} · ăn ${session.treats} bánh 🐾`, `This break: ${session.pets} pets · ${session.catches} catches · ${session.treats} treats 🐾`), 6000);
+      toast(tr(`Giờ nghỉ: xoa đầu ${session.pets} · bắt được ${session.catches} · ăn ${session.treats} bánh`, `This break: ${session.pets} pets · ${session.catches} catches · ${session.treats} treats`), 6000);
     }
     if (!state.music) musicOn(false); else if (blocking) musicOn(true);
     if (A.master) A.master.gain.value = state.volume;
@@ -949,6 +1030,6 @@
   addEventListener('pointerdown', () => audio(), { capture: true });
   addEventListener('keydown', () => audio(), { capture: true });
 
-  window.K2 = { get celebrating() { return !!cel; }, maybeCelebrate, refillTreats: () => { treatsLeft = 3; renderTreat(); }, get ignoring() { return ignoring; }, get session() { return session; }, hopLevel, cat, clips, variants, play, setPose, setTool, ACT, get tool() { return tool; }, sfx, hearts, probeCat, zoneAt, ptr, wand, treats, dropTreat, turnTo, bond, target };
-  loadAll().then(() => requestAnimationFrame(tick)).catch((e) => { $('#loading').textContent = 'Lỗi tải clip: ' + e.message; });
+  window.K2 = { letGo, get dir() { return DIR; }, frameToScreen, headScreen, feetScreen, catW, catH, floor: HV, sparkle, landFx, mood, toast, meow, vid, cue, dust, PLAY, purr, startWalk, levelUp, zoneAt, probeCat, napSpot, MOUTH, leave() { ptr.inside = false; }, get pressing() { return !!press; }, get celebrating() { return !!cel; }, maybeCelebrate, refillTreats: () => { treatsLeft = 3; renderTreat(); }, get ignoring() { return ignoring; }, get session() { return session; }, hopLevel, cat, clips, variants, play, setPose, setTool, ACT, get tool() { return tool; }, sfx, hearts, probeCat, zoneAt, ptr, wand, fur, handfx: hand, treats, dropTreat, turnTo, bond, target };
+  K2.loaded = loadAll(); K2.loaded.then(() => { requestAnimationFrame(tick); setTimeout(() => { probeRaw(); fur.warm(posesImg.stand); }, 400); }).catch((e) => { $('#loading').textContent = 'Lỗi tải clip: ' + e.message; });
 })();

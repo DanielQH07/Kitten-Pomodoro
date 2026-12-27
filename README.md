@@ -14,14 +14,15 @@ Trong giờ nghỉ sẽ có nút nổi **🐾** (có đồng hồ đếm ngượ
 
 | Nút | Làm gì |
 |---|---|
-| 🖐 **Bàn tay** | Vuốt trên đầu mèo để xoa (mèo gật đầu, gừ gừ). Chạm đuôi: mèo cào. Chạm thân: mèo kêu. Giữ và kéo thân để xách mèo lên, thả ra mèo rơi xuống. |
+| 🖐 **Bàn tay** | Vuốt đầu hoặc lưng mèo để xoa: lông xô theo tay, mèo gật đầu, gừ gừ. Chạm đuôi: mèo cào. Chạm thân: mèo kêu. Kéo thân mèo lên (hoặc giữ yên nửa giây rồi kéo) để xách mèo, thả ra mèo rơi xuống. |
 | 🪶 **Cần câu** | Di chuyển cần câu, mèo quay theo, vồ, với lên. Nhấn chuột (hoặc chạm) để giật lông, mèo dễ vồ hơn. |
 | 🐟 **Thả bánh** | Thả một miếng cá trước mặt mèo, mèo đi tới ăn (3 cái mỗi giờ nghỉ). |
 
 - **Chuột phải** (laptop): quay về bàn tay.
 - **Kéo nút 🐾** để đổi vị trí; nó tự dính vào mép trái/phải và mờ đi khi không dùng.
 - Mèo thỉnh thoảng nhảy lên nửa trên màn hình, nằm ngủ, đuổi theo đồ chơi.
-- **Độ thân thiết:** xoa đầu +1, ăn bánh +2, vồ trúng lông +3. Xem thanh Lv ở cửa sổ cài đặt (mục "Cách tăng điểm").
+- **Độ thân thiết (extension):** tính bằng tổng giờ tập trung: 1, 2, 3, 5, 6, 24, 48, 168, 720 giờ cho Lv 2 tới 10. Lướt mạng trong phiên làm mờ một khúc thanh, chơi với mèo để bù; còn mờ thì chưa lên cấp. Kiki mở ở Lv 5.
+- **Độ thân thiết (web, desktop, Android):** xoa đầu +1, ăn bánh +2, vồ trúng lông +3. Xem thanh Lv ở cửa sổ cài đặt (mục "Cách tăng điểm").
 - **Chuỗi Pomodoro:** hoàn thành liên tiếp 2 / 4 / 8 phiên, mèo ăn mừng ở giờ nghỉ ngay sau đó (+5 / +15 / +40 điểm, từ mốc 4 có thêm 3 bánh). Chạm vào mèo để bỏ qua. Bấm Dừng, nghỉ quá 30 phút hoặc sang ngày mới thì chuỗi về 0. Tính năng này có ở bản laptop, Android và web.
 
 ---
@@ -112,6 +113,7 @@ Mở http://localhost:8765/kitten2/ (thêm `?break` để vào thẳng giờ ngh
 ## Tài nguyên không nằm trong repo
 `Video/`, `sounds/`, `images/`, `kitten2/clips/`, `kitten2/sounds/`, `dist/`, và các file `.exe`/`.zip`/`.apk` bị gitignore (nặng hoặc chưa rõ bản quyền). Muốn build lại cần có sẵn trên máy:
 - `kitten2/clips/`: 36 clip WebM mèo đã tách nền và `clips.json` (không công khai).
+- `kitten2/assets/`: bàn tay, cần câu và biểu tượng. Bàn tay + cần câu cắt từ `tools/art/*.webp` bằng `python tools/build_art.py`; biểu tượng vẽ trong `tools/art/icons.html`, xuất bằng `tools/build_icons.js` rồi `tools/build_icons.py`.
 - `kitten2/sounds/`: âm thanh đã xử lý, sinh bằng `python tools/build_sounds.py` từ thư mục `sounds/`.
 
 ## Tự build các bản

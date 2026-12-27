@@ -3,31 +3,22 @@
     "message": "Kitten Playbreak – Pet a Cat, Stop Doomscrolling"
   },
   "extDesc": {
-    "message": "Scroll too long and a fluffy white cat takes over the page. Pet it, feed it and play with it until your break is over."
+    "message": "A cat naps while you focus. Open a distracting site and she eats your cursor. Pet her, feed her and play on your break."
   },
   "appear": {
-    "message": "Cat arrives after (min)"
-  },
-  "stay": {
-    "message": "Cat stays for (min)"
+    "message": "After (min)"
   },
   "hard": {
-    "message": "Stubborn cat: play 5 times before it leaves early"
+    "message": "Stubborn cat: play 5 times before she leaves early"
   },
   "locked": {
     "message": "The stubborn cat is visiting. Sites and this option unlock when it leaves."
   },
   "sites": {
-    "message": "Where should the cat watch?"
-  },
-  "none": {
-    "message": "Untick all sites"
-  },
-  "all": {
-    "message": "Tick all sites"
+    "message": "Sites that distract you"
   },
   "other": {
-    "message": "Add your own sites (one per line)"
+    "message": "More distracting sites (one per line)"
   },
   "addSites": {
     "message": "Save sites & allow"
@@ -58,7 +49,7 @@
     "message": "Friendship"
   },
   "pts": {
-    "message": "$P1$ / $P2$ pts",
+    "message": "$P1$ / $P2$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -69,10 +60,15 @@
     }
   },
   "bondHow": {
-    "message": "Pet +1 · feed +2 · catch the feather +3"
+    "message": "Finish focus sessions to fill the bar and reach Lv $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "call": {
-    "message": "Call the cat now"
+    "message": "Play with the cat now"
   },
   "saved": {
     "message": "Saved ✓"
@@ -94,15 +90,7 @@
     }
   },
   "here": {
-    "message": "I'm visiting! $P1$ left 🐾",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "next": {
-    "message": "Scroll for $P1$ more and I'll come visit 🐾",
+    "message": "I'm visiting! $P1$ left",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -146,5 +134,142 @@
   },
   "more": {
     "message": "More"
+  },
+  "catWhite": {
+    "message": "White cat"
+  },
+  "catTabby": {
+    "message": "Kiki"
+  },
+  "catLocked": {
+    "message": "Kiki · Lv $LV$, 5 h of focus",
+    "placeholders": {
+      "lv": {
+        "content": "$1"
+      }
+    }
+  },
+  "focusLen": {
+    "message": "Focus (min)"
+  },
+  "startF": {
+    "message": "Start $P1$ min of focus",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pause": {
+    "message": "Pause"
+  },
+  "resume": {
+    "message": "Resume"
+  },
+  "stop": {
+    "message": "Stop"
+  },
+  "napping": {
+    "message": "Shh, I'm asleep. Open a distracting site and I'll eat your cursor."
+  },
+  "pausedT": {
+    "message": "Paused. I'm not watching right now."
+  },
+  "breakT": {
+    "message": "Break time! Scroll freely, or play with me."
+  },
+  "breakHint": {
+    "message": "I only come over if you call me."
+  },
+  "doneToday": {
+    "message": "Sessions today: $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "onLine": {
+    "message": "Finish to add $P1$ to your bar",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "failedT": {
+    "message": "Last session ended early: too long on a blocked site. Try again?"
+  },
+  "missedT": {
+    "message": "Your computer was asleep when the last session ended, so it didn't count."
+  },
+  "badgePlay": {
+    "message": "play"
+  },
+  "cornerT": {
+    "message": "Nap on my pages while I work"
+  },
+  "cornerHint": {
+    "message": "Pet her, or toss her out of the way."
+  },
+  "debtT": {
+    "message": "$P1$ faded because you scrolled during a session. Play with the cat to win it back, or you won’t level up.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "maxT": {
+    "message": "Top level. You two are family now."
+  },
+  "lostT": {
+    "message": "$P1$ min of your bar faded this session",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "hour": {
+    "message": "$P1$ h",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "tag": {
+    "message": "You focus, I nap. Get distracted and I eat your cursor."
+  },
+  "breakLen": {
+    "message": "Break (min)"
+  },
+  "howT": {
+    "message": "How it works"
+  },
+  "how1": {
+    "message": "Press start. The cat naps while you work."
+  },
+  "how2": {
+    "message": "Open a distracting site and she eats your cursor. Go back to work to get it back."
+  },
+  "how3": {
+    "message": "On your break, scroll or play with her."
+  },
+  "sitesHint": {
+    "message": "Open one while focusing and she eats your cursor."
+  },
+  "yourCat": {
+    "message": "Your cat"
+  },
+  "remindT": {
+    "message": "Also visit when I scroll too long"
+  },
+  "remindHint": {
+    "message": "Only when no focus session is running. She stays for one break."
+  },
+  "cornerAsk": {
+    "message": "Chrome will ask to allow all sites."
   }
 }

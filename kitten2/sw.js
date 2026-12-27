@@ -1,7 +1,8 @@
 // Service worker: cache toàn bộ (kể cả clip) để chạy offline; hỗ trợ Range cho <video>.
-const V = 'kitten2-v10';
+const V = 'kitten2-v14';
 const SOUNDS = ['meow1', 'meow2', 'meow3', 'meow4', 'meow5', 'purr', 'scratch', 'hiss', 'chirp1', 'chirp2', 'trill1', 'trill2', 'thump', 'swish1', 'swish2', 'rustle1', 'rustle2', 'music'];
-const CORE = ['./', 'index.html', 'boot.js', 'app.js', 'engine.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.png', 'assets/feather.svg', 'clips/clips.json'];
+const CORE = ['./', 'index.html', 'boot.js', 'app.js', 'touch.js', 'fireworks.js', 'engine.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'favicon.png', 'clips/clips.json',
+  ...['hand', 'rod', 'beads', 'lure-c', 'lure-l', 'lure-r', ...['paw', 'heart', 'heart2', 'heart3', 'star', 'star2', 'bang', 'bolt', 'fish', 'sound', 'note', 'hand', 'wand'].map((n) => 'ic-' + n)].map((n) => `assets/${n}.webp`)];
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(V); await c.addAll(CORE);

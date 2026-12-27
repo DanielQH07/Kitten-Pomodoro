@@ -7,7 +7,12 @@
   if (MODE === 'ext') {
     // Extension "mèo canh trang web": thời điểm mèo rời đi (until) và cài đặt nằm trong chrome.storage.local,
     // content script truyền giá trị đầu qua URL để engine đọc được ngay (storage là bất đồng bộ).
-    const HARD = 5, ls = [];
+    const HARD = 5, ls = [], json = (k) => { try { return JSON.parse(q.get(k) || '{}'); } catch (_) { return {}; } };
+    if (q.get('guard')) document.documentElement.dataset.guard = q.get('guard');
+    window.KS_focus = json('focus'); window.KS_bondInit = json('bond');
+// chơi với mèo: gom lại rồi báo background bù khúc mờ mỗi giây một lần
+    let fix = 0; window.KS_repair = (sec) => { if (window.K2 && K2.bond.debt > 0) fix += sec; };
+    setInterval(() => { if (!fix) return; const sec = fix; fix = 0; try { chrome.runtime.sendMessage({ k2: 'focus', op: 'repair', sec }).catch(() => {}); } catch (_) {} }, 1000);
     const data = { phase: 'idle', endsAt: 0, volume: Number(q.get('vol') || 0.6), music: q.get('music') !== '0', hard: q.get('hard') === '1', catOn: true };
     const apply = (until) => { data.endsAt = until || 0; data.phase = data.endsAt > Date.now() ? 'break' : 'idle'; };
     const emit = () => ls.forEach((f) => f({ ...data }));
@@ -17,6 +22,8 @@
     window.KS_bond = () => {};
     chrome.storage.onChanged.addListener((ch, area) => {
       if (area !== 'local') return;
+      if (ch.focus) { window.KS_focus = ch.focus.newValue || {}; dispatchEvent(new Event('ks-focus')); }
+      if (ch.bond && window.K2 && ch.bond.newValue) { const lv = K2.bond.lv; Object.assign(K2.bond, ch.bond.newValue); dispatchEvent(new Event('ks-bond')); if (K2.bond.lv > lv && !document.documentElement.dataset.guard) KFireworks.claim(K2.bond.lv, lv, K2.levelUp); }
       if (ch.until) apply(ch.until.newValue);
       for (const k of ['volume', 'music', 'hard']) if (ch[k]) data[k] = ch[k].newValue;
       emit();
@@ -35,6 +42,7 @@
       const l = Math.max(0, data.endsAt - Date.now());
       if (data.phase === 'break' && l === 0) { data.phase = 'idle'; emit(); }
       left.textContent = fmt(l);
+      const debt = window.K2 ? K2.bond.debt : 0; $('#extDebt').hidden = !(debt > 0); $('#extDebtT').textContent = '−' + fmt(debt * 1000);      // khúc mờ còn lại, vơi dần khi chơi
       const n = need(); shoo.disabled = n > 0;
       shoo.textContent = n ? tr(`Chơi với mèo thêm ${n} lần mới đuổi được`, `Play with the cat ${n} more time${n > 1 ? 's' : ''} first`) : tr('Đuổi mèo', 'Shoo the cat');
     }, 300);
@@ -60,7 +68,7 @@
   const renderStreak = () => {
     const el = $('#streak'); if (!el) return;
     const s = readStreak(), n = s.day === dayOf(Date.now()) ? s.n : 0, on = n ? ((n - 1) % 4) + 1 : 0;
-    el.textContent = '🐾'.repeat(on) + '○'.repeat(4 - on) + ` Chuỗi hôm nay: ${n}`;
+    el.innerHTML = [0, 1, 2, 3].map((i) => `<img src="assets/ic-paw.webp" alt=""${i < on ? '' : ' class="off"'}>`).join('') + `<span>Chuỗi hôm nay: ${n}</span>`;
   };
   window.KS_streak = {
     // at: lúc phiên làm việc kết thúc. App và dịch vụ nền Android có thể cùng báo một phiên nên bỏ qua báo trùng
@@ -117,7 +125,7 @@
       const T = {
         ask: ['Cho mèo ra màn hình chính?', '<p>Cấp quyền <b style="display:inline;font-size:inherit">Hiển thị trên ứng dụng khác</b> để tới giờ nghỉ mèo đi ra ngay trên màn hình bạn đang dùng.</p>', 'Để sau', 'Bật ngay'],
         stuck: ['Chưa bật được quyền', sdk >= 33 ? '<p>Nếu công tắc bị mờ, Android đang chặn vì app cài từ file APK:</p><ol><li>Bấm <b style="display:inline;font-size:inherit">Mở cài đặt app</b></li><li>Chọn dấu ⋮ ở góc trên bên phải</li><li>Chọn <b style="display:inline;font-size:inherit">Cho phép cài đặt bị hạn chế</b></li><li>Quay lại đây, bấm Bật lại</li></ol>' : '<p>Hãy gạt bật cho Kitten Pomodoro trong trang cài đặt rồi quay lại app.</p>', 'Để sau', sdk >= 33 ? 'Mở cài đặt app' : 'Bật lại'],
-        done: ['Xong rồi 🐱', '<p>Tới giờ nghỉ, mèo sẽ ra ngoài màn hình chính.</p>', '', 'OK'],
+        done: ['Xong rồi', '<p>Tới giờ nghỉ, mèo sẽ ra ngoài màn hình chính.</p>', '', 'OK'],
       }[kind];
       $('#ovTitle').textContent = T[0]; $('#ovBody').innerHTML = T[1];
       const later = $('#ovLater'), go = $('#ovGo'); later.textContent = T[2]; later.hidden = !T[2]; go.textContent = T[3];
@@ -160,5 +168,5 @@
 // Khung vừa tạo có thể còn 0×0 (trang nặng như YouTube): engine tính cỡ mèo và vị trí theo khung nên phải chờ có kích thước thật
 if (document.documentElement.dataset.mode !== 'panel') (function start() {
   if (!innerWidth || !innerHeight) { setTimeout(start, 50); return; }
-  const s = document.createElement('script'); s.src = 'engine.js'; document.body.appendChild(s);
+  for (const f of ['touch.js', 'fireworks.js', 'engine.js', ...(document.documentElement.dataset.guard ? [document.documentElement.dataset.guard === 'nap' ? 'nap.js' : 'guard.js'] : [])]) { const s = document.createElement('script'); s.src = f; s.async = false; document.body.appendChild(s); }
 })();

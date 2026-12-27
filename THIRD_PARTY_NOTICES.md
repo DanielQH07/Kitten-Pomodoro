@@ -25,11 +25,7 @@ All audio is dedicated to the public domain under **CC0 1.0**: commercial use an
 Checked 2026-12-16 by opening each source page: every OpenGameArt and Freesound page above shows CC0. The two BigSoundBank pages were read and marked CC0 on 2026-11-20; on 2026-12-16 the site refused automated access, so open them once by hand before release.
 Meow 1–4 were made from the MP3 previews that Freesound publishes for the same CC0 works.
 
-## 2. Feather icon (`kitten2/assets/feather.svg`)
-
-[Twemoji](https://github.com/twitter/twemoji) `1fab6.svg`, Copyright Twitter, Inc and other contributors. Graphics licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The file is unmodified; the app scales and rotates it on screen.
-
-## 3. Cat videos and poses (`kitten2/clips/`): AI-generated
+## 2. Cat videos and poses (`kitten2/clips/`): AI-generated
 
 **The cat videos are machine-generated with MiniMax H3**, then keyed, trimmed and re-encoded to transparent WebM. The model is licensed under the [MiniMax H3 Community License Agreement](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE) (dated August 2, 2026), Copyright © 2026 MiniMax. The model itself is not distributed with this project.
 
@@ -41,10 +37,12 @@ Terms that affect releases:
 - **No AI training (V.3):** outputs may not be used to improve other AI models.
 - MiniMax claims no rights over outputs (VI.4).
 
-## 4. Reference images and logo
+## 3. Reference images and logo
 
 Some reference poses (and the logo) were created or edited with Google Gemini and are AI-generated.
 
-## 5. Software
+The petting hand and the feather wand (`kitten2/assets/`, sources in `tools/art/*.webp`) are AI-generated images supplied by the project owner, then cut into parts. The other icons are drawn for this project (`tools/art/icons.html`).
+
+## 4. Software
 
 The Chrome extension contains no third-party code. The Windows edition is built with [Electron](https://github.com/electron/electron/blob/main/LICENSE) (MIT; Chromium notices ship with the app) and the Android edition with [Capacitor](https://github.com/ionic-team/capacitor/blob/main/LICENSE) (MIT).

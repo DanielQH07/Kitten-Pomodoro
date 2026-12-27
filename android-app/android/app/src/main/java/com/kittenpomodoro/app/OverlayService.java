@@ -10,12 +10,23 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
 import android.graphics.Insets;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.Rect;
-import android.graphics.drawable.GradientDrawable;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.Typeface;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -74,6 +85,7 @@ public class OverlayService extends Service {
     private float fabY = 0.55f;
     private final Runnable dimFab = () -> { if (fab != null && menu == null) fab.setAlpha(0.55f); };
     private final Runnable closeMenu = this::hideMenu;
+    private static final int FAB = 60;      // dp
     private String curTool = "hand";
     private int curTreats = 3;
 
@@ -262,16 +274,44 @@ public class OverlayService extends Service {
     }
 
     // ---------- Nút 🐾 và menu (native, cửa sổ nhỏ riêng) ----------
-    private GradientDrawable pill(int color, float radiusDp) {
-        GradientDrawable g = new GradientDrawable(); g.setColor(color); g.setCornerRadius(dp(radiusDp)); return g;
+    private static final int INK = 0xFF4F312A;
+    private static final int[] CREAM = {0xFFFFFAF0, 0xFFF4E4CA, 0xFFFFFFFF, 0xFFDDC29D}, CORAL = {0xFFF9B9AC, 0xFFEE8F80, 0xFFFFDDD5, 0xFFD27264};
+
+    /** Nền "nhựa mềm" giống giao diện web: chuyển sắc dọc, viền trên sáng, viền dưới sậm. */
+    private class Clay extends Drawable {
+        final int[] c; final float r; final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG); final RectF b = new RectF(); final Path clip = new Path();
+        Clay(int[] colors, float radiusDp) { c = colors; r = dp(radiusDp); }
+        @Override protected void onBoundsChange(Rect n) { b.set(n); clip.reset(); clip.addRoundRect(b, r, r, Path.Direction.CW); }
+        @Override public void draw(Canvas k) {
+            float hi = dp(1.5f), lo = dp(2.5f);
+            k.save(); k.clipPath(clip);
+            p.setShader(null); p.setColor(c[3]); k.drawRoundRect(b, r, r, p);                                     // mép dưới sậm
+            p.setColor(c[2]); k.drawRoundRect(b.left, b.top, b.right, b.bottom - lo, r, r, p);                    // mép trên sáng
+            p.setShader(new LinearGradient(0, b.top, 0, b.bottom, c[0], c[1], Shader.TileMode.CLAMP));
+            k.drawRoundRect(b.left, b.top + hi, b.right, b.bottom - lo, r, r, p);
+            k.restore();
+        }
+        @Override public void setAlpha(int a) { p.setAlpha(a); }
+        @Override public void setColorFilter(ColorFilter f) { p.setColorFilter(f); }
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+    }
+
+    /** Biểu tượng dùng chung với trang mèo: assets/public/assets/ic-*.webp */
+    private Drawable icon(String name, int sizeDp) {
+        try (InputStream is = getAssets().open("public/assets/ic-" + name + ".webp")) {
+            Bitmap b = BitmapFactory.decodeStream(is); BitmapDrawable d = new BitmapDrawable(getResources(), b);
+            d.setFilterBitmap(true); d.setBounds(0, 0, dp(sizeDp), dp(sizeDp)); return d;
+        } catch (Exception e) { return null; }
+    }
+    private TextView clayText(String iconName, int iconDp, float textSp) {
+        TextView v = new TextView(this);
+        v.setGravity(Gravity.CENTER_HORIZONTAL); v.setTextColor(INK); v.setTextSize(textSp); v.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        v.setIncludeFontPadding(false); v.setMaxLines(1); v.setCompoundDrawables(null, icon(iconName, iconDp), null, null); return v;
     }
 
     private void addFab() {
-        fab = new TextView(this);
-        fab.setGravity(Gravity.CENTER); fab.setTextColor(0xFF6A564E); fab.setTextSize(11); fab.setText("🐾");
-        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(0xF2FFFFFF); g.setStroke(dp(1), 0x22000000);
-        fab.setBackground(g); fab.setAlpha(0.8f); fab.setContentDescription("Công cụ của mèo");
-        fabLp = winLp(dp(56), dp(56));
+        fab = clayText("paw", 30, 11); fab.setPadding(0, dp(7), 0, 0); fab.setBackground(new Clay(CREAM, FAB / 2f)); fab.setAlpha(0.8f); fab.setContentDescription("Công cụ của mèo");
+        fabLp = winLp(dp(FAB), dp(FAB));
         placeFabLp();
         wm.addView(fab, fabLp);
         fab.setOnTouchListener(new View.OnTouchListener() {
@@ -287,7 +327,7 @@ public class OverlayService extends Service {
                     case MotionEvent.ACTION_UP:
                         if (moved) {
                             fabRight = e.getRawX() > area.centerX();
-                            fabY = Math.max(0f, Math.min(1f, (e.getRawY() - area.top - dp(28)) / Math.max(1, area.height() - dp(56))));
+                            fabY = Math.max(0f, Math.min(1f, (e.getRawY() - area.top - dp(FAB / 2f)) / Math.max(1, area.height() - dp(FAB))));
                             getSharedPreferences("overlay", Context.MODE_PRIVATE).edit().putBoolean("right", fabRight).putFloat("y", fabY).apply();
                             placeFab();
                         } else if (menu != null) hideMenu(); else showMenu();
@@ -300,7 +340,7 @@ public class OverlayService extends Service {
     }
     private void wakeFab() { if (fab == null) return; fab.setAlpha(1f); h.removeCallbacks(dimFab); h.postDelayed(dimFab, 3000); }
     private void placeFabLp() {
-        int s = dp(56), m = dp(8);
+        int s = dp(FAB), m = dp(8);
         fabLp.x = fabRight ? area.right - s - m : area.left + m;
         fabLp.y = area.top + Math.round(fabY * Math.max(1, area.height() - s));
     }
@@ -311,14 +351,13 @@ public class OverlayService extends Service {
     }
 
     private void showMenu() {
-        menu = new LinearLayout(this); menu.setOrientation(LinearLayout.HORIZONTAL); menu.setPadding(dp(6), dp(6), dp(6), dp(6));
-        menu.setBackground(pill(0xF7FFFFFF, 30));
-        String[][] items = {{"🖐", "Bàn tay"}, {"🪶", "Cần câu"}, {"🐟", "Thả bánh"}};
+        menu = new LinearLayout(this); menu.setOrientation(LinearLayout.HORIZONTAL); menu.setPadding(dp(7), dp(7), dp(7), dp(7));
+        menu.setBackground(new Clay(new int[]{0xFFFFFCF6, 0xFFFFF6E9, 0xFFFFFFFF, 0xFFE6D2B4}, 30));
+        String[][] items = {{"hand", "Bàn tay"}, {"wand", "Cần câu"}, {"fish", "Thả bánh"}};
         menuBtns = new TextView[3];
         for (int i = 0; i < 3; i++) {
-            final int k = i; TextView b = new TextView(this);
-            b.setGravity(Gravity.CENTER); b.setTextColor(0xFF3B2F2F); b.setTextSize(11); b.setTag(items[i]);
-            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(68), dp(60)); if (i > 0) l.leftMargin = dp(6);
+            final int k = i; TextView b = clayText(items[i][0], 38, 11); b.setPadding(0, dp(5), 0, 0); b.setTag(items[i]);
+            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(dp(74), dp(64)); if (i > 0) l.leftMargin = dp(6);
             b.setOnClickListener(v -> {
                 if (web != null) web.evaluateJavascript(k == 0 ? "K2.setTool('hand')" : k == 1 ? "K2.setTool('feather')" : "document.querySelector('#treatBtn').click()", null);
                 h.removeCallbacks(closeMenu); h.postDelayed(closeMenu, 2500); wakeFab();
@@ -326,16 +365,16 @@ public class OverlayService extends Service {
             menu.addView(b, l); menuBtns[i] = b;
         }
         renderMenu();
-        menuLp = winLp(dp(68) * 3 + dp(6) * 4, dp(72));
+        menuLp = winLp(dp(74) * 3 + dp(6) * 2 + dp(7) * 2, dp(64) + dp(7) * 2);
         placeMenuLp();
         wm.addView(menu, menuLp);
         h.removeCallbacks(closeMenu); h.postDelayed(closeMenu, 6000);
     }
     private void placeMenuLp() {
-        int mw = menuLp.width, s = dp(56), gap = dp(8);
+        int mw = menuLp.width, s = dp(FAB), gap = dp(8);
         menuLp.x = fabRight ? fabLp.x - mw - gap : fabLp.x + s + gap;
         menuLp.x = Math.max(area.left, Math.min(area.right - mw, menuLp.x));
-        menuLp.y = Math.max(area.top, Math.min(area.bottom - menuLp.height, fabLp.y - dp(8)));
+        menuLp.y = Math.max(area.top, Math.min(area.bottom - menuLp.height, fabLp.y - dp(9)));
     }
     private void placeMenu() { placeMenuLp(); try { wm.updateViewLayout(menu, menuLp); } catch (Exception ignored) {} }
     private void hideMenu() {
@@ -346,15 +385,15 @@ public class OverlayService extends Service {
         if (menuBtns == null) return;
         for (int i = 0; i < 3; i++) {
             String[] it = (String[]) menuBtns[i].getTag();
-            menuBtns[i].setText(it[0] + "\n" + it[1] + (i == 2 ? " " + curTreats : ""));
+            menuBtns[i].setText(it[1] + (i == 2 ? " " + curTreats : ""));
             boolean on = (i == 0 && "hand".equals(curTool)) || (i == 1 && "feather".equals(curTool));
-            menuBtns[i].setBackground(pill(on ? 0xFFF4A9A0 : 0xFFF3E4DB, 20));
+            menuBtns[i].setBackground(new Clay(on ? CORAL : CREAM, 21));
         }
     }
     private void applyUi(String tool, int treats, String left) {
         curTool = tool; curTreats = treats; renderMenu();
         if (fab == null) return;
         if (left.isEmpty()) { hideMenu(); fab.setVisibility(View.GONE); return; }
-        fab.setVisibility(View.VISIBLE); fab.setText("🐾\n" + left);
+        fab.setVisibility(View.VISIBLE); fab.setText(left);
     }
 }

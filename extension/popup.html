@@ -4,86 +4,156 @@
 <meta charset="utf-8">
 <title>Kitten Playbreak</title>
 <style>
+  /* cùng chất liệu với kitten2/index.html: nhựa mềm màu pastel */
+  :root{--ink:#4f312a;--ink2:#7a574b;--card:#fffaf1;--well:#f1e0c9;
+    --coral:linear-gradient(180deg,#f9b9ac,#ee8f80);--cream:linear-gradient(180deg,#fffaf0,#f4e4ca);
+    --up-coral:inset 0 2px 2px #ffffff85,inset 0 -3px 5px #c4594866,0 3px 8px #b8604f3d;
+    --up-cream:inset 0 2px 2px #fff,inset 0 -3px 5px #cfae8466,0 2px 7px #8a5a3a2e;
+    --in:inset 0 2px 4px #b28a6259,inset 0 -1px 1px #fffc}
   *{box-sizing:border-box}
-  body{margin:0;width:340px;padding:14px 16px;background:#fff6ef;color:#3b2f2f;font:14px/1.45 system-ui,sans-serif}
+  body{margin:0;width:348px;padding:14px;color:var(--ink);font:14px/1.45 ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+    background:radial-gradient(420px 240px at 20% -40px,#ffdccd,transparent 75%),radial-gradient(300px 300px at 110% 62%,#d9efe9,transparent 70%),radial-gradient(300px 300px at -10% 100%,#eadff4,transparent 70%),#fdf1e3}
   button,input,textarea{font:inherit;color:inherit}
-  button{border:0;cursor:pointer}
-  :focus-visible{outline:2px solid #b4534a;outline-offset:2px}
-  :disabled{opacity:.55;cursor:default}
-  .hero{display:flex;align-items:center;gap:12px}
-  .hero img{width:104px;height:78px;object-fit:contain;flex:none}
-  h1{margin:0;font-size:17px}
-  #next{font-size:13.5px;color:#6a4c40}
-  .step{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
-  .step>span{font-size:14px}
-  .num{display:flex;align-items:center;background:#fff;border-radius:12px;padding:3px}
-  .num button{width:30px;height:30px;border-radius:9px;background:#fbe3da;font-size:18px;line-height:1}
-  .num button:hover{background:#f7d0c4}
-  .num input{width:40px;border:0;background:none;text-align:center;font-weight:600;font-size:15px;appearance:textfield;-moz-appearance:textfield}
+  button{border:0;cursor:pointer;transition:transform .12s,filter .12s}
+  button:hover{filter:brightness(1.03)}
+  button:active{transform:translateY(1px) scale(.98);filter:brightness(.97)}
+  :focus-visible{outline:3px solid #4f9d9a;outline-offset:2px}
+  :disabled{opacity:.6;cursor:default}
+  .hero{display:flex;align-items:center;gap:10px}
+  .hero img{width:112px;height:84px;object-fit:contain;flex:none;filter:drop-shadow(0 5px 5px #8a5a3a40)}
+  img[src$="clips/pose_sit_front.webp"]{object-view-box:inset(13% 21% 1% 2%)}      /* cắt lề trống quanh mèo */
+  img[src*="tabby/pose_sit"]{object-view-box:inset(13% 38% 1% 24%)}
+  h1{margin:0 0 2px;font-size:19px;line-height:1.2;font-weight:800}
+  #next{font-size:13.5px;color:var(--ink2)}
+  #nap{width:128px;height:84px;object-fit:cover;object-position:50% 78%;flex:none;display:none}
+  body.nap #nap{display:block}body.nap #face{display:none}
+  #focusCard{display:flex;flex-direction:column;text-align:center}
+  #napRow{text-align:left}
+  #fLen[hidden]~#napRow{order:1;padding-top:11px;border-top:2px solid var(--well)}      /* đang chạy: đồng hồ và nút lên trước */
+  #clock{font-size:46px;line-height:1.05;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+  #fNote{font-size:13px;color:var(--ink2);margin-top:3px}
+  .fbtn{display:flex;gap:8px;margin-top:10px}
+  .fbtn button{flex:1;padding:10px;border-radius:20px;font-weight:800;font-size:15px;background:var(--cream);box-shadow:var(--up-cream)}
+  #fStart{background:var(--coral)!important;box-shadow:var(--up-coral)!important;color:#47241d}
+  #focusCard .step{margin-bottom:2px}
+  [hidden]{display:none!important}
+  .card{margin-top:10px;padding:12px 14px;border-radius:22px;background:var(--card);box-shadow:inset 0 2px 2px #fff,0 3px 12px #8a5a3a24}
+  .step{display:flex;align-items:center;justify-content:space-between}
+  .step+.step{margin-top:9px}
+  .step>span{font-size:14px;font-weight:600}
+  .num{display:flex;align-items:center;background:var(--well);box-shadow:var(--in);border-radius:17px;padding:3px}
+  .num button{width:32px;height:32px;border-radius:14px;background:var(--coral);box-shadow:var(--up-coral);color:#47241d;font-weight:800;font-size:18px;line-height:1}
+  .num input{width:44px;border:0;background:none;text-align:center;font-weight:800;font-size:16px;appearance:textfield;-moz-appearance:textfield}
   .num input::-webkit-inner-spin-button{display:none}
-  h2{margin:16px 0 7px;font-size:14px;font-weight:600}
-  .sites{display:flex;flex-wrap:wrap;gap:6px}
+  h2{margin:0 0 9px;font-size:14px;font-weight:700}
+  .sites{display:flex;flex-wrap:wrap;gap:7px}
   .chip{position:relative;cursor:pointer}
   .chip input{position:absolute;opacity:0;inset:0;margin:0;width:100%;height:100%;cursor:inherit}
-  .chip span{display:block;padding:5px 11px;border-radius:15px;background:#fff;color:#75594d;font-size:13px}
-  .chip input:checked+span{background:#f4a9a0;color:#3b2f2f;font-weight:600}
-  .chip input:checked+span::before{content:"✓ "}
-  .chip input:focus-visible+span{outline:2px solid #b4534a;outline-offset:2px}
-  #call{width:100%;margin-top:16px;padding:11px;border-radius:14px;background:#b4534a;color:#fff;font-weight:600;font-size:15px}
-  #call:hover{background:#9f463e}
-  #msg{min-height:18px;margin-top:4px;font-size:12.5px;color:#75594d;text-align:center}
-  details{border-top:1px solid #f0dccf;padding-top:10px}
-  summary{cursor:pointer;font-weight:600;font-size:13.5px}
-  .chk{display:flex;align-items:flex-start;gap:8px;margin-top:10px;font-size:13.5px;cursor:pointer}
-  .chk input{accent-color:#b4534a;width:16px;height:16px;margin:2px 0 0;flex:none}
-  .hint{font-size:12.5px;color:#75594d}
-  .note{font-size:12.5px;color:#8a3f36;margin-top:5px}
+  .chip span{display:block;padding:5px 12px 6px;border-radius:16px;background:var(--well);box-shadow:var(--in);color:var(--ink2);font-size:13px;font-weight:600}
+  .chip input:checked+span{background:linear-gradient(180deg,#bfe8e4,#8dd0cb);box-shadow:inset 0 2px 2px #ffffff90,inset 0 -3px 5px #4f9d9a59,0 2px 7px #4f9d9a38;color:#1f4a48}
+  #sites input:checked+span::before{content:"✓ "}
+  .chip input:focus-visible+span{outline:3px solid #4f9d9a;outline-offset:2px}
+  .cats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .cats .chip span{display:flex;flex-direction:column;align-items:center;gap:2px;height:100%;padding:8px 6px 9px;border-radius:20px;text-align:center;line-height:1.25}
+  .cats .chip img{height:46px;max-width:100%;object-fit:contain}
+  .cats .chip input:disabled+span img{filter:brightness(.35) saturate(.3);opacity:.4}
+  .cats .lk{position:absolute;right:8px;top:7px;width:28px;height:28px!important;filter:none!important;opacity:1!important;display:none}
+  .cats .chip input:disabled+span .lk{display:block}
+  #call{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;padding:10px;border-radius:22px;background:var(--cream);box-shadow:var(--up-cream);color:var(--ink);font-weight:800;font-size:16px}
+  #call img{width:30px;height:30px;filter:drop-shadow(0 1px 2px #a4483a80)}
+  #msg{min-height:18px;margin-top:4px;font-size:12.5px;color:var(--ink2);text-align:center}
+  summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";width:9px;height:9px;margin:3px 4px 0;border:solid var(--ink2);border-width:0 2.5px 2.5px 0;border-radius:2px;transform:rotate(45deg);transition:transform .15s}
+  details[open] summary::after{transform:translateY(4px) rotate(225deg)}
+  .chk{display:flex;align-items:flex-start;gap:10px;margin-top:12px;font-size:13.5px;cursor:pointer}
+  .chk input{appearance:none;flex:none;position:relative;width:42px;height:25px;margin:0;border-radius:13px;background:var(--well);box-shadow:var(--in);cursor:inherit;transition:background-color .15s}
+  .chk input::after{content:"";position:absolute;left:2px;top:2px;width:21px;height:21px;border-radius:50%;background:var(--cream);box-shadow:var(--up-cream);transition:transform .16s cubic-bezier(.3,1.4,.5,1)}
+  .chk input:checked{background:#8ecfca}
+  .chk input:checked::after{transform:translateX(17px)}
+  .chk>span{padding-top:2px}
+  .hint{font-size:12.5px;color:var(--ink2)}
+  .note{font-size:12.5px;color:#963f32;margin-top:7px}
   .note:empty{display:none}
-  label.f{display:block;margin-top:12px;font-size:13.5px}
-  textarea{display:block;width:100%;height:58px;margin-top:4px;padding:7px 9px;font-size:13px;border:1px solid #e3cfc4;border-radius:10px;resize:vertical;background:#fff}
-  #add{width:100%;margin-top:6px;padding:8px;border-radius:10px;background:#f4a9a0;font-weight:600;font-size:13px}
+  label.f{display:block;margin-top:13px;font-size:13.5px}
+  textarea{display:block;width:100%;height:58px;margin-top:5px;padding:8px 11px;font-size:13px;border:0;border-radius:15px;resize:vertical;background:var(--well);box-shadow:var(--in)}
+  textarea::placeholder{color:#8a6a5c}
+  #add{width:100%;margin-top:8px;padding:9px;border-radius:16px;background:var(--coral);box-shadow:var(--up-coral);color:#47241d;font-weight:700;font-size:13px}
   #add[hidden]{display:none}
-  .row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13.5px}
-  input[type=range]{flex:1;min-width:0;accent-color:#b4534a}
-  #all{padding:0;background:none;color:#8a3f36;text-decoration:underline;font-size:12.5px;margin-top:8px}
-  .bond{display:flex;justify-content:space-between;margin-top:14px;font-size:13.5px}
-  .bar{height:7px;margin:5px 0;border-radius:4px;background:#f3e0d6;overflow:hidden}
-  .bar div{height:100%;width:0;background:#e07f74;border-radius:4px}
-  footer{margin-top:12px;font-size:12px;color:#75594d}
-  a{color:#8a3f36}
+  .row{display:flex;align-items:center;gap:10px;margin-top:13px;font-size:13.5px}
+  .row img,.bond img{width:24px;height:24px;flex:none}
+  input[type=range]{appearance:none;flex:1;min-width:0;height:12px;margin:0;border-radius:7px;background:var(--well);box-shadow:var(--in)}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--coral);box-shadow:var(--up-coral);cursor:pointer}
+  .sub{margin:-6px 0 9px}
+  #how ol{margin:9px 0 1px;padding-left:21px;font-size:13.5px}#how li+li{margin-top:5px}#how li::marker{font-weight:800;color:#963f32}
+  #catPick{margin-bottom:10px}
+  #fLen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #fLen .step{flex-direction:column;gap:5px;margin:0!important}#fLen .num{width:100%;justify-content:space-between}
+  #free{margin:10px 0 0 52px}#free .chk{margin-top:10px}
+  .bond{display:flex;align-items:center;gap:7px;font-size:13.5px}
+  .bond b{flex:1}
+  .bar{height:14px;margin:8px 0 7px;padding:2px;border-radius:8px;background:var(--well);box-shadow:var(--in);overflow:hidden}
+  .bar div{height:100%;width:0;background:var(--coral);box-shadow:inset 0 2px 2px #ffffff80,inset 0 -2px 2px #c4594855;border-radius:6px}
+  .bar{display:flex}
+  /* khúc mờ: bị trừ vì lướt mạng trong phiên, chơi với mèo để hồng lại */
+  #xpFade{background:repeating-linear-gradient(115deg,#f3bdb3 0 5px,#f8dcd3 5px 10px)!important;box-shadow:none!important;opacity:.85}
+  footer{margin-top:11px;font-size:12px;color:var(--ink2);text-align:center}
+  a{color:#963f32}
 </style>
 </head>
 <body>
   <div class="hero">
-    <img src="kitten/clips/pose_sit_front.webp" alt="">
+    <video id="nap" muted loop playsinline aria-hidden="true"></video>
+    <img id="face" src="kitten/clips/pose_sit_front.webp" alt="">
     <div><h1>Kitten Playbreak</h1><div id="next"></div></div>
   </div>
 
-  <div class="step"><span id="lA" data-i="appear"></span><div class="num"><button type="button" data-step="appearMin" data-by="-5" data-l="less">−</button><input id="appearMin" type="number" min="1" max="240" aria-labelledby="lA"><button type="button" data-step="appearMin" data-by="5" data-l="more">+</button></div></div>
-  <div class="step"><span id="lS" data-i="stay"></span><div class="num"><button type="button" data-step="stayMin" data-by="-1" data-l="less">−</button><input id="stayMin" type="number" min="1" max="60" aria-labelledby="lS"><button type="button" data-step="stayMin" data-by="1" data-l="more">+</button></div></div>
+  <div class="card" id="focusCard">
+    <div id="fLen"><div class="step"><span id="lF" data-i="focusLen"></span><div class="num"><button type="button" data-step="focusMin" data-by="-5" data-l="less">−</button><input id="focusMin" type="number" min="1" max="120" aria-labelledby="lF"><button type="button" data-step="focusMin" data-by="5" data-l="more">+</button></div></div>
+    <div class="step"><span id="lS" data-i="breakLen"></span><div class="num"><button type="button" data-step="stayMin" data-by="-1" data-l="less">−</button><input id="stayMin" type="number" min="1" max="60" aria-labelledby="lS"><button type="button" data-step="stayMin" data-by="1" data-l="more">+</button></div></div></div>
+    <div id="clock" role="timer" hidden></div>
+    <label class="chk" id="napRow"><input id="corner" type="checkbox"><span><span data-i="cornerT"></span><br><span class="hint" data-i="cornerHint"></span> <span class="hint" id="cornerAsk" data-i="cornerAsk"></span></span></label>
+    <div class="fbtn"><button id="fStart" type="button"></button><button id="fPause" type="button" data-i="pause" hidden></button><button id="fStop" type="button" data-i="stop" hidden></button></div>
+    <div id="fNote" role="status"></div>
+  </div>
 
-  <h2 data-i="sites"></h2>
-  <div class="sites" id="sites"></div>
-  <div class="note" id="lock" role="status"></div>
+  <details class="card" id="how">
+    <summary data-i="howT"></summary>
+    <ol><li data-i="how1"></li><li data-i="how2"></li><li data-i="how3"></li></ol>
+  </details>
 
-  <button id="call" data-i="call"></button>
+  <div class="card">
+    <h2 data-i="sites"></h2>
+    <div class="hint sub" data-i="sitesHint"></div>
+    <div class="sites" id="sites"></div>
+    <div class="note" id="lock" role="status"></div>
+  </div>
+
+  <div class="card" id="catCard">
+    <h2 data-i="yourCat"></h2>
+    <div class="cats" id="catPick" role="radiogroup" hidden><label class="chip"><input type="radio" name="cat" value=""><span><img src="kitten/clips/pose_sit_front.webp" alt=""><i data-i="catWhite" style="font-style:normal"></i></span></label><label class="chip"><input type="radio" name="cat" value="tabby"><span><img id="tabbyImg" alt=""><img class="lk" src="kitten/assets/ic-lock.webp" alt=""><i id="tabbyLbl" style="font-style:normal"></i></span></label></div>
+    <div class="bond"><img src="kitten/assets/ic-heart.webp" alt=""><b><span data-i="bond"></span> <span id="lv">Lv 1</span></b><span id="xp" class="hint"></span></div>
+    <div class="bar"><div id="xpBar"></div><div id="xpFade"></div></div>
+    <div class="hint" id="bondHow"></div>
+    <button id="call"><img src="kitten/assets/ic-paw.webp" alt=""><span data-i="call"></span></button>
+  </div>
   <div id="msg" role="status"></div>
 
-  <details>
+  <details class="card" style="margin-top:4px">
     <summary data-i="moreSet"></summary>
-    <label class="chk"><input id="hard" type="checkbox"><span><span data-i="hard"></span><br><span class="hint" data-i="shooHint"></span></span></label>
+    <label class="row"><img src="kitten/assets/ic-sound.webp" alt=""><span data-i="volume"></span><input id="volume" type="range" min="0" max="1" step="0.05"></label>
     <label class="chk"><input id="music" type="checkbox"><span data-i="music"></span></label>
-    <label class="row"><span data-i="volume"></span><input id="volume" type="range" min="0" max="1" step="0.05"></label>
     <label class="f"><span data-i="other"></span><textarea id="custom" spellcheck="false" placeholder="pinterest.com&#10;twitch.tv"></textarea></label>
     <button id="add" type="button" data-i="addSites" hidden></button>
     <div class="note" id="perm" role="status"></div>
-    <button id="all" type="button"></button>
-    <div class="bond"><b><span data-i="bond"></span> <span id="lv">Lv 1</span></b><span id="xp"></span></div>
-    <div class="bar"><div id="xpBar"></div></div>
-    <div class="hint" data-i="bondHow"></div>
-    <div class="hint" id="usage" style="margin-top:8px"></div>
+    <label class="chk"><input id="remind" type="checkbox"><span><span data-i="remindT"></span><br><span class="hint" data-i="remindHint"></span></span></label>
+    <div id="free"><div class="step"><span id="lA" data-i="appear"></span><div class="num"><button type="button" data-step="appearMin" data-by="-5" data-l="less">−</button><input id="appearMin" type="number" min="1" max="240" aria-labelledby="lA"><button type="button" data-step="appearMin" data-by="5" data-l="more">+</button></div></div>
+    <label class="chk"><input id="hard" type="checkbox"><span><span data-i="hard"></span><br><span class="hint" data-i="shooHint"></span></span></label></div>
+    <div class="hint" id="usage" style="margin-top:10px"></div>
   </details>
   <footer><span data-i="aiNote"></span>. <a href="credits.html" target="_blank" data-i="credits"></a> · <a href="privacy.html" target="_blank" data-i="privacy"></a></footer>
+<script src="focus.js"></script>
+<script src="kitten/fireworks.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

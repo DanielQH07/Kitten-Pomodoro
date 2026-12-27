@@ -3,13 +3,10 @@
     "message": "Kitten Playbreak – Mèo canh lướt web"
   },
   "extDesc": {
-    "message": "Lướt mạng lâu quá là mèo trắng tới ngồi lên màn hình. Xoa đầu, câu lông, cho ăn bánh tới hết giờ nghỉ."
+    "message": "Mèo ngủ khi bạn tập trung. Mở trang giải trí là mèo ăn luôn con trỏ. Tới giờ nghỉ thì xoa đầu, cho ăn và chơi cùng."
   },
   "appear": {
-    "message": "Mèo tới sau (phút)"
-  },
-  "stay": {
-    "message": "Mèo ở lại (phút)"
+    "message": "Sau (phút)"
   },
   "hard": {
     "message": "Mèo khó đuổi: chơi đủ 5 lần mới chịu về sớm"
@@ -18,16 +15,10 @@
     "message": "Mèo khó đuổi đang ghé chơi. Mèo đi rồi mới đổi được trang và tùy chọn này."
   },
   "sites": {
-    "message": "Mèo canh trang nào?"
-  },
-  "none": {
-    "message": "Bỏ chọn mọi trang"
-  },
-  "all": {
-    "message": "Chọn mọi trang"
+    "message": "Trang làm bạn xao nhãng"
   },
   "other": {
-    "message": "Thêm trang khác (mỗi dòng một trang)"
+    "message": "Trang gây xao nhãng khác (mỗi dòng một trang)"
   },
   "addSites": {
     "message": "Lưu trang và cho phép"
@@ -58,7 +49,7 @@
     "message": "Độ thân thiết"
   },
   "pts": {
-    "message": "$P1$ / $P2$ điểm",
+    "message": "$P1$ / $P2$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -69,10 +60,15 @@
     }
   },
   "bondHow": {
-    "message": "Xoa đầu +1 · cho ăn bánh +2 · mèo vồ trúng lông +3"
+    "message": "Xong phiên tập trung thì thanh đầy dần để lên Lv $P1$.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
   },
   "call": {
-    "message": "Gọi mèo ngay"
+    "message": "Chơi với mèo ngay"
   },
   "saved": {
     "message": "Đã lưu ✓"
@@ -94,15 +90,7 @@
     }
   },
   "here": {
-    "message": "Mình đang ghé chơi! Còn $P1$ 🐾",
-    "placeholders": {
-      "p1": {
-        "content": "$1"
-      }
-    }
-  },
-  "next": {
-    "message": "Lướt thêm $P1$ nữa là mình ghé chơi 🐾",
+    "message": "Mình đang ghé chơi! Còn $P1$",
     "placeholders": {
       "p1": {
         "content": "$1"
@@ -146,5 +134,142 @@
   },
   "more": {
     "message": "Tăng"
+  },
+  "catWhite": {
+    "message": "Mèo trắng"
+  },
+  "catTabby": {
+    "message": "Kiki"
+  },
+  "catLocked": {
+    "message": "Kiki · Lv $LV$, tập trung 5 giờ",
+    "placeholders": {
+      "lv": {
+        "content": "$1"
+      }
+    }
+  },
+  "focusLen": {
+    "message": "Tập trung (phút)"
+  },
+  "startF": {
+    "message": "Bắt đầu tập trung $P1$ phút",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pause": {
+    "message": "Tạm dừng"
+  },
+  "resume": {
+    "message": "Tiếp tục"
+  },
+  "stop": {
+    "message": "Dừng"
+  },
+  "napping": {
+    "message": "Suỵt, mình đang ngủ. Mở trang giải trí là mình ăn con trỏ đó."
+  },
+  "pausedT": {
+    "message": "Đang tạm dừng, mình không canh đâu."
+  },
+  "breakT": {
+    "message": "Giờ nghỉ! Lướt mạng thoải mái hoặc chơi với mình."
+  },
+  "breakHint": {
+    "message": "Bạn gọi thì mình mới tới."
+  },
+  "doneToday": {
+    "message": "Hôm nay xong $P1$ phiên.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "onLine": {
+    "message": "Xong phiên thì thanh tim thêm $P1$",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "failedT": {
+    "message": "Phiên trước hỏng vì ở trang giải trí lâu quá. Làm lại nhé?"
+  },
+  "missedT": {
+    "message": "Máy đang ngủ lúc phiên trước kết thúc nên phiên đó không được tính."
+  },
+  "badgePlay": {
+    "message": "chơi"
+  },
+  "cornerT": {
+    "message": "Ngủ trên trang lúc mình làm việc"
+  },
+  "cornerHint": {
+    "message": "Vuốt được, nắm lên thảy sang chỗ khác cũng được."
+  },
+  "debtT": {
+    "message": "Mờ $P1$ vì lướt mạng trong phiên. Chơi với mèo để hồng lại, còn mờ thì chưa lên cấp.",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "maxT": {
+    "message": "Cấp cao nhất rồi. Mèo coi bạn là người nhà."
+  },
+  "lostT": {
+    "message": "Phiên này đã làm mờ $P1$ phút",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "hour": {
+    "message": "$P1$ giờ",
+    "placeholders": {
+      "p1": {
+        "content": "$1"
+      }
+    }
+  },
+  "tag": {
+    "message": "Bạn tập trung thì mình ngủ. Bạn xao nhãng là mình ăn con trỏ."
+  },
+  "breakLen": {
+    "message": "Nghỉ (phút)"
+  },
+  "howT": {
+    "message": "Cách dùng"
+  },
+  "how1": {
+    "message": "Bấm bắt đầu. Bạn làm việc thì mèo ngủ."
+  },
+  "how2": {
+    "message": "Mở trang gây xao nhãng, mèo ăn con trỏ. Quay lại làm việc là được trả."
+  },
+  "how3": {
+    "message": "Giờ nghỉ thì lướt mạng hoặc chơi với mèo."
+  },
+  "sitesHint": {
+    "message": "Đang tập trung mà mở, mèo sẽ ăn con trỏ."
+  },
+  "yourCat": {
+    "message": "Mèo của bạn"
+  },
+  "remindT": {
+    "message": "Lướt lâu quá thì mèo tới nhắc"
+  },
+  "remindHint": {
+    "message": "Chỉ khi không trong phiên tập trung. Mèo ở lại bằng một giờ nghỉ."
+  },
+  "cornerAsk": {
+    "message": "Chrome sẽ hỏi quyền chạy trên mọi trang."
   }
 }
